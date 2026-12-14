@@ -1,0 +1,64 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>VIN / HIN / serial plate reader: browser demo of the OCR Lambda</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Reads VINs, HINs and serial numbers from plate photos. The OCR runs in your browser; a service worker stands in for the AWS Lambda.">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<aside>
+ <h1>VIN / HIN / serial plate reader</h1>
+ <div class="note" id="about"><b>Runs in your browser.</b> A service worker stands in for the AWS Lambda: the page sends
+  <code>POST /ocr</code> as it would to the real API, and the OCR (PP-OCR ONNX models in onnxruntime-web) runs on
+  this device. Photos never leave it. <a href="#" id="more">More</a></div>
+ <div class="note" id="aboutMore" hidden>The answer has the same JSON as the Lambda handler (<code>lambda/handler.py</code>):
+  the fields of an existing HTTP OCR service's test bench (quality, items with boxes, VIN candidates, timing, <code>lambda</code>) plus the output contract
+  (<code>text</code>, <code>kind</code>, <code>confidence</code>, <code>candidates</code>, <code>checksum_ok</code>,
+  <code>orientation</code>, <code>status</code>, <code>reason</code>). The first photo of a function is a cold start: the
+  models download (about 30 MB, cached afterwards) and load. Timings are this device's, not a Lambda's.</div>
+ <div class="drop" id="drop">Drop photos here or <a href="#" id="pick">browse</a><br><span class="mut">several files = batch report</span>
+  <input type="file" id="file" accept="image/*" multiple hidden></div>
+ <h2>Sample photos <span class="mut">(Creative Commons)</span></h2>
+ <button id="runall" style="width:100%">Run all samples &rarr; report</button>
+ <div class="gallery" id="gallery"></div>
+ <p class="mut small">Sample photos are from Wikimedia Commons and other free sources; the credit of each is shown with it.
+  Ground truth for some samples is a draft label, not yet checked by two people.</p>
+</aside>
+<section id="main">
+ <div class="bar">
+  <label>Backend <select id="be"></select></label>
+  <label>Run on <select id="exec"><option value="wasm-auto">CPU, WebAssembly threads</option><option value="wasm-1">CPU, 1 thread</option><option value="webgpu">GPU (WebGPU)</option></select></label>
+  <label>Photo is <select id="kind"><option value="vin">VIN / HIN / serial plate</option><option value="signage">signage / label</option></select></label>
+  <label>Quality gate <select id="gate"><option value="report">report only (always run OCR)</option><option value="enforce">skip OCR if retake</option></select></label>
+  <label>Rotate <select id="rot"><option value="0">0&deg;</option><option value="90">90&deg;</option><option value="180">180&deg;</option><option value="270">270&deg;</option><option value="auto">auto (try all 4)</option></select></label>
+  <label>Preprocess <select id="mode"><option value="color">colour</option><option value="gray">grey</option><option value="clahe">grey + CLAHE</option><option value="invert">inverted grey</option></select></label>
+  <label>Upload size <select id="up"><option value="0">original</option><option value="2000">2000 px</option><option value="1600" selected>1600 px</option><option value="1280">1280 px</option><option value="960">960 px</option></select></label>
+  <label>OCR max side <select id="ms"><option value="0">original</option><option value="1600">1600</option><option value="1280">1280</option><option value="960">960</option></select></label>
+  <label>Min score <input type="number" id="minscore" value="0" min="0" max="1" step="0.05" style="width:60px"></label>
+  <label><input type="checkbox" id="showtext" checked> labels</label>
+  <button class="pri" id="go">Run</button>
+ </div>
+ <div class="mut small" id="ep"></div>
+ <div class="tabs"><button id="t1" class="on">Single photo</button><button id="t2">Batch report <span id="bn"></span></button></div>
+ <div id="single">
+  <div id="msg">Pick a sample photo on the left, or drop one in.</div>
+  <div class="stage" id="stage" hidden><canvas id="cv"></canvas></div>
+  <div class="credit small" id="credit"></div>
+ </div>
+ <div id="batch" hidden>
+  <div class="bar"><button id="csv">Download CSV</button><button id="json">Download JSON</button><button id="stop" hidden>Stop</button><button id="clrb">Clear</button><span class="mut" id="bprog"></span></div>
+  <div class="sum" id="bsum"></div><div class="tablewrap"><table id="bt"></table></div>
+ </div>
+</section>
+<section id="side">
+ <div class="card" id="ansCard" hidden><h2>Answer <span class="mut">(the output contract)</span></h2><div id="ans"></div></div>
+ <div class="card" id="statCard" hidden><h2>Result <span class="mut">(bench rules)</span></h2><div id="stat"></div></div>
+ <div class="card" id="qCard" hidden><h2>Image quality <span class="mut" id="qms"></span></h2><div id="qflags"></div><div class="kv" id="qm" style="margin-top:6px"></div>
+  <div class="mut small" style="margin-top:6px">Thresholds are first guesses, not calibrated on plate photos. Treat flags as hints.</div></div>
+ <div class="card"><h2>VIN / HIN / serial candidates</h2><div id="vins" class="mut">&ndash;</div></div>
+ <div class="card"><h2>Timing</h2><div class="kv" id="timing"></div></div>
+ <div class="card" id="awsCard" hidden><h2>Fake Lambda <span class="mut">(service worker)</span></h2><div class="kv" id="aws"></div></div>
+ <div class="card" id="truthCard" hidden><h2>Ground truth</h2><div id="truth"></div></div>
+ <div class="card"><h2>Text found <span id="n" class="mut"></span></h2><div id="items"></div></div>
+ <div class="card"><h2>Run history <button id="clr" class="tiny">clear</button></h2><div id="hist" class="hist"></div></div>
+ <div class="card"><details><summary class="mut small">Raw JSON answer</summary><pre id="raw" class="raw"></pre></details></div>
+</section>
+<script type="module" src="app.js"></script>
+</body></html>

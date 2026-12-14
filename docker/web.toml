@@ -1,0 +1,33 @@
+# static-web-server settings for the browser demo image (docker/web.Dockerfile).
+# The headers are the ones that demo/build.mjs writes to dist/_headers for Cloudflare Pages.
+# The page needs COOP and COEP: without them the browser gives no SharedArrayBuffer, and
+# onnxruntime-web cannot use its threads.
+
+[general]
+host = "0.0.0.0"
+port = 8080
+root = "/public"
+log-level = "info"
+# Pages' headers only: no default cache headers of the server
+cache-control-headers = false
+# no compression: on localhost it saves nothing, and the files go out byte for byte (range requests too)
+compression = false
+directory-listing = false
+
+[advanced]
+
+[[advanced.headers]]
+source = "**"
+[advanced.headers.headers]
+Cross-Origin-Opener-Policy = "same-origin"
+Cross-Origin-Embedder-Policy = "require-corp"
+Cross-Origin-Resource-Policy = "same-origin"
+X-Content-Type-Options = "nosniff"
+
+[[advanced.headers]]
+source = "/sw.js"
+headers = { Cache-Control = "no-cache" }
+
+[[advanced.headers]]
+source = "/{models,ort}/**"
+headers = { Cache-Control = "public, max-age=604800" }

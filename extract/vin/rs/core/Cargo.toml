@@ -1,0 +1,22 @@
+[package]
+name = "vinread-core"
+version = "0.1.0"
+edition = "2021"
+description = "VIN / HIN / serial plate reader: pipeline, rules and answer (port of extract/vin/cpp/vinread.cpp)"
+license = "MIT"
+
+[features]
+default = ["ort"]
+ort = ["dep:ort"]
+tract = ["dep:tract-onnx"]
+
+[dependencies]
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "bmp"] }
+jpeg-decoder = { version = "0.3", default-features = false }   # DCT-scaled decode of oversized JPEGs (img::decode_capped)
+regex = "1"
+serde_json = "1"
+ort = { version = "=2.0.0-rc.15", optional = true, default-features = false, features = ["load-dynamic", "std", "ndarray"] }
+tract-onnx = { version = "0.23", optional = true }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+js-sys = "0.3"   # the browser's clock (reader.rs Instant)

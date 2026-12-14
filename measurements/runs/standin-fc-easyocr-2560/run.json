@@ -1,0 +1,100 @@
+{
+ "run_id": "standin-fc-easyocr-2560",
+ "started_at": "2026-12-13T18:04:52+00:00",
+ "host": {
+  "host_id": "7a9acb691b",
+  "system": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+  "machine": "x86_64",
+  "python": "3.12.16",
+  "cpu_count": 8,
+  "cpu": "Intel(R) Xeon(R) Processor",
+  "mem_gb": 31.3
+ },
+ "role": "baseline",
+ "engine": "easyocr",
+ "platform": "standin-fakecloud",
+ "memory_mb": 2560,
+ "arch": "x86_64",
+ "cpus": 1.447,
+ "visible_cpus": 2,
+ "offline": true,
+ "package_mb": 2697.5,
+ "image": "vin-ocr:easyocr",
+ "image_id": "sha256:ac1f95bd37cd34e2933de3d39941c0aeae2cb2c4ec9cc6a0a992839dadcfd81e",
+ "settings": {
+  "upload_size": 1600,
+  "event": "bench",
+  "params": {},
+  "env": {},
+  "repeats": 1,
+  "cold_target": 10,
+  "timeout_s": 60,
+  "cpuset": "4-5",
+  "exact_memory": true,
+  "warmup": "one discarded call per environment (first photo)"
+ },
+ "cpuset": "4-5",
+ "pipeline": "easyocr-1.7.2 (lambda/handler.py)",
+ "photo_set": {
+  "dir": "data/vin",
+  "count": 516,
+  "list_sha256": "09532d70b70fa0ae0950f649bef1dc0b36968cf1619e01cbd8077b9fbdf031e5"
+ },
+ "notes": "host the timing host. Scheduled by schedule_baselines.py, up to 8 run(s) at once, each on its own physical cores (the timing host: 2 threads per core; cores 4-5 reserved for this run); running when this one started: standin-fc-rapid-768, standin-fc-rapid-v4-640, standin-fc-paddle-2560 (timeline: measurements/2026-12-13_standin-baselines/logs/schedule.log). Function memory limit exactly MemorySize (STANDIN_EXACT_MEMORY).",
+ "container_limits": [
+  {
+   "nano_cpus": 1447000000,
+   "cpuset": "4-5",
+   "memory_mb": 2560,
+   "swap_mb": 2560
+  },
+  {
+   "nano_cpus": 1447000000,
+   "cpuset": "4-5",
+   "memory_mb": 2560,
+   "swap_mb": 2560
+  },
+  {
+   "nano_cpus": 1447000000,
+   "cpuset": "4-5",
+   "memory_mb": 2560,
+   "swap_mb": 2560
+  },
+  {
+   "nano_cpus": 1447000000,
+   "cpuset": "6-7",
+   "memory_mb": 2560,
+   "swap_mb": 2560
+  }
+ ],
+ "rows": 529,
+ "sessions": [
+  {
+   "started_at": "2026-12-13T23:26:59+00:00",
+   "host": {
+    "host_id": "7a9acb691b",
+    "system": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+    "machine": "x86_64",
+    "python": "3.12.16",
+    "cpu_count": 8,
+    "cpu": "Intel(R) Xeon(R) Processor",
+    "mem_gb": 31.3
+   },
+   "settings": {
+    "upload_size": 1600,
+    "event": "bench",
+    "params": {},
+    "env": {},
+    "repeats": 1,
+    "cold_target": 10,
+    "timeout_s": 60,
+    "cpuset": "6-7",
+    "exact_memory": true,
+    "warmup": "one discarded call per environment (first photo)"
+   },
+   "cpuset": "6-7"
+  }
+ ],
+ "finished_at": "2026-12-13T23:27:59+00:00",
+ "public_note": "Inspection rows are redacted: opaque photo ids, stand-in answers with the same scoreboard outcome, no text read from the photo."
+}

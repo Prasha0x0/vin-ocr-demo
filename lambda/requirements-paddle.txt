@@ -1,0 +1,9 @@
+# PaddleOCR 3.x on PaddlePaddle 3.2.2 (3.3.x fails in oneDNN on some CPUs: docs/BENCHMARK.md).
+# PaddleX asks for opencv-contrib-python; lambda/Dockerfile swaps it for the headless build.
+# No torch: ModelScope would import it and slow PaddleOCR down about 4x.
+paddlepaddle==3.2.2
+paddleocr==3.8.0
+paddlex==3.8.0
+numpy==2.3.5
+pillow==13.0.0
+pillow-heif==1.9.0

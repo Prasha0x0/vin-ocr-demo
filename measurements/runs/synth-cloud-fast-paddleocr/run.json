@@ -1,0 +1,32 @@
+{
+ "run_id": "synth-cloud-fast-paddleocr",
+ "started_at": "2026-12-13T10:43:44+00:00",
+ "host": {
+  "host_id": "5bce98f73f",
+  "system": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "python": "3.12.3",
+  "cpu_count": 4,
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "mem_gb": 15.7
+ },
+ "role": "historical",
+ "pipeline": "paddleocr-3.8.0 small det960",
+ "engine": "paddleocr",
+ "platform": "local-process",
+ "memory_mb": null,
+ "arch": null,
+ "cpus": null,
+ "package_mb": null,
+ "settings": {
+  "source": "/tmp/out16"
+ },
+ "photo_set": {
+  "dir": "/tmp/out16",
+  "count": 8
+ },
+ "notes": "8 synthetic photos, cloud container 4 vCPU, --det-side 960 --paddle-model small (det-side then shrank every photo, the older behaviour)",
+ "finished_at": "2026-12-13T10:43:44+00:00",
+ "rows": 8,
+ "public_note": "Inspection rows are redacted: opaque photo ids, stand-in answers with the same scoreboard outcome, no text read from the photo."
+}

@@ -1,0 +1,44 @@
+# One Python environment for all five engines in ocr_bench_csv.py.
+# These versions were installed and run together with Python 3.12.
+# Windows wheels exist for all of them on Python 3.11, 3.12 and 3.13.
+#
+# Setup: run scripts/setup.sh (Linux/macOS) or scripts/setup.ps1 (Windows) from the repo root.
+# By hand, inside a fresh virtual environment:
+#   python -m pip install --upgrade pip
+#   python -m pip install -r requirements.txt
+#   python -m pip install --force-reinstall --no-deps opencv-contrib-python==4.10.0.84
+#
+# Tesseract itself is a program, not a pip package. Install it separately
+# (on Windows: the UB Mannheim installer, into C:\Program Files\Tesseract-OCR).
+
+# RapidOCR
+rapidocr==3.10.1
+onnxruntime==1.32.0
+
+# PaddleOCR. paddlepaddle 3.3.x crashes with oneDNN on some CPUs and is then about
+# 4x slower with oneDNN turned off; 3.2.2 runs with oneDNN on.
+paddleocr==3.8.0
+paddlepaddle==3.2.2
+
+# docTR, ONNX version
+onnxtr[cpu]==0.10.0
+
+# EasyOCR. PyTorch from PyPI is CPU-only on Windows.
+easyocr==1.7.2
+torch==2.15.0
+torchvision==0.29.2
+
+# Tesseract (Python side)
+pytesseract==0.3.13
+
+# Shared. RapidOCR, PaddleOCR, docTR and EasyOCR each ask for a different OpenCV
+# package, and all three write the same cv2 folder, so they are kept at one version.
+# The last setup step above makes the contrib build (which has everything) the one in use.
+opencv-python==4.10.0.84
+opencv-python-headless==4.10.0.84
+opencv-contrib-python==4.10.0.84
+numpy==2.3.5
+pillow==13.0.0
+
+# HEIC photos (several inspection photos are HEIC named .jpeg)
+pillow-heif==1.9.0
