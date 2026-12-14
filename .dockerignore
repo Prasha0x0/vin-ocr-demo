@@ -1,0 +1,17 @@
+# The build context of extract/vin/lambda/Dockerfile.rs, lambda/Dockerfile and docker/web.Dockerfile:
+# no local build outputs, environments, photos or runs (the images build these parts themselves)
+.git
+.env
+.venv
+.venv-*
+data
+measurements
+results
+**/node_modules
+**/__pycache__
+extract/vin/models
+extract/vin/rs/target*
+extract/vin/rs/pkg
+demo/dist
+demo/.build
+.wrangler

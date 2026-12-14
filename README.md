@@ -61,6 +61,62 @@ words such as "VIN" or "Serial No."). It answers with the identifier, its kind a
 > each with its credit under the photo. The inspection photos of the benchmark are not in the demo.
 
 You can also select other engines in the page (RapidOCR models, Tesseract.js) to compare them.
+To run the same page on your own computer, use the `web` image (see the next section).
+
+## Ready-made container images
+
+You can pull the reader and the demo from the GitHub Container Registry. You do not have to build
+anything. You need only [Docker](https://docs.docker.com/get-started/get-docker/).
+
+| Image | What it is | Tags |
+| ----- | ---------- | ---- |
+| `ghcr.io/prasha0x0/vin-ocr-demo/lambda` | The reader as an AWS Lambda container image (x86_64) | `1c5ef901` and `latest`: the exact image of every measurement in this README. `sha-<commit>`: built from this repository by GitHub Actions. |
+| `ghcr.io/prasha0x0/vin-ocr-demo/web` | The browser demo, served on port 8080 | `2026-12-14` and `latest`: the files of https://vin-ocr-demo.pages.dev/, with the sample photos. `sha-<commit>`: built from this repository by GitHub Actions, with no sample photos. |
+
+The images are for `linux/amd64`. On a Mac with Apple silicon, add `--platform linux/amd64` to
+`docker run`. Docker then emulates the processor, so the reader is much slower.
+
+### Read a photo with the Lambda image
+
+The Lambda base image contains the AWS Runtime Interface Emulator, so the function runs on your
+computer and takes the same events as on AWS.
+
+```bash
+docker pull ghcr.io/prasha0x0/vin-ocr-demo/lambda:1c5ef901
+
+# A public photo from Wikimedia Commons (Hullian111, CC BY-SA 4.0), 1,920 pixels wide
+curl -sSfL -o photo.jpg "https://commons.wikimedia.org/wiki/Special:Redirect/file/Volvo_BZL_Demonstrator_BV72_KPF_Body_and_Chassis_VIN.jpg?width=1920"
+
+# Run the function with the memory limit and the CPU share of a 3,008 MB Lambda
+docker run --rm -d --name vin --memory 3008m --memory-swap 3008m --cpus 1.7 \
+  -e AWS_LAMBDA_FUNCTION_MEMORY_SIZE=3008 -p 9000:8080 ghcr.io/prasha0x0/vin-ocr-demo/lambda:1c5ef901
+
+# Send the photo as base64 (on macOS: base64 -i photo.jpg)
+printf '{"body_b64": "%s"}' "$(base64 -w0 photo.jpg)" > event.json
+curl -s -XPOST localhost:9000/2015-03-31/functions/function/invocations -d @event.json \
+  | python3 -c 'import json, sys; d = json.load(sys.stdin); print(d["text"], d["kind"], d["status"])'
+docker logs vin | grep REPORT
+docker rm -f vin
+```
+
+The answer is `YV3U1W124NA207687 vin ok`. The `REPORT` line shows the time, for example
+`Duration: 654.68 ms ... Memory Size: 3008 MB`. The full answer is the JSON of
+[step 1](#1-build-the-engine-and-read-photos). Change `3008` (and `--cpus`, which is MemorySize
+divided by 1,769) to try another size.
+
+To use the image on AWS, copy it to an Amazon ECR repository in your account (`docker tag`, then
+`docker push`), and make a function with `PackageType Image` and architecture `x86_64`. Lambda
+takes images only from ECR. The images have one plain manifest, so Lambda accepts them.
+
+### Run the demo on your own computer
+
+```bash
+docker run --rm -p 8080:8080 ghcr.io/prasha0x0/vin-ocr-demo/web
+```
+
+Open http://localhost:8080. The page is the same as the online demo, and it works with no network
+connection after the pull. The server sends the headers that the page needs
+(`Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy` for the WebAssembly threads).
 
 ## Results
 
@@ -356,6 +412,10 @@ that the models are in the image. Set `LOCK=none` to run it without a timing loc
 To deploy to AWS, push the image to Amazon ECR and make a function with `PackageType Image` and
 architecture `x86_64`. Any MemorySize from 128 MB works.
 
+To skip the build, pull the measured image and use its name in place of `vin-cand-rs`:
+`ghcr.io/prasha0x0/vin-ocr-demo/lambda:1c5ef901` (see
+[Ready-made container images](#ready-made-container-images)).
+
 ### 3. Measure in the Lambda stand-in
 
 [`docs/BENCHMARK.md`](docs/BENCHMARK.md) tells how to start fakecloud with the CPU wrapper and how
@@ -402,6 +462,11 @@ cd demo && npm ci && npm run build && npm run serve    # then open http://localh
 The build prints `included the WebAssembly handler from .../extract/vin/rs/pkg` and a line such as
 `dist: 43 files, 141.5 MiB`. Open http://localhost:8080 and drop a photo on the page.
 `browser/make_samples.py` makes the sample gallery from a folder of photos with their credits.
+
+With only Docker, one command does all of step 5 (the reader's models included) and makes the
+`web` image: `docker build -f docker/web.Dockerfile -t vin-ocr-web .`, then
+`docker run --rm -p 8080:8080 vin-ocr-web`. The build prints the same `dist: 43 files, 141.5 MiB`
+line. It took 6 minutes on 8 cores.
 
 ### 6. Deploy the demo to Cloudflare Pages
 
@@ -468,6 +533,33 @@ grep '"web/vin_plate_023.jpg"' measurements/runs/standin-fc-cand-1c5ef901-1769/r
 The other 271 web photos come from two Roboflow Universe datasets. Their links are in
 `data/web_photo_credits.csv`.
 
+### Check that the published image is the measured image
+
+Every run of the reader records the digest of the image that it measured. Pull the image by that
+digest. Docker checks every byte of the image against the digest, so the pull fails if the image
+is different.
+
+```bash
+grep -h '"image_id"' measurements/runs/standin-fc-cand-1c5ef901-*/run.json | sort | uniq -c
+docker pull ghcr.io/prasha0x0/vin-ocr-demo/lambda@sha256:db68f06453a341d5f12ceff61c3fb96b1490584ab1e21e1d1f6237adbb638988
+```
+
+The first command prints one line: all 14 runs measured the image
+`sha256:db68f06453a341d5f12ceff61c3fb96b1490584ab1e21e1d1f6237adbb638988`. The pull then
+succeeds and prints the same digest.
+
+The `sha-<commit>` images come from the GitHub Actions build of this repository
+(`.github/workflows/images.yml`). GitHub signs a record of each build: the repository, the commit
+and the build file. Check it with the
+[GitHub CLI](https://cli.github.com/):
+
+```bash
+gh attestation verify oci://ghcr.io/prasha0x0/vin-ocr-demo/lambda:sha-$(git rev-parse --short=7 HEAD) \
+  --repo Prasha0x0/vin-ocr-demo
+```
+
+It ends with `✓ Verification succeeded!`. Use `web` in place of `lambda` to check the demo image.
+
 ### Check that no customer data is published
 
 The inspection photos (177) are customer data. They are not in this repository, and no text read
@@ -523,6 +615,8 @@ change: [`docs/RESULTS.md`](docs/RESULTS.md).
 | ---- | -------- |
 | `extract/vin/rs/` | The engine (Rust workspace): `core` (pipeline, rules, answer), `cli` (`vinread`: Lambda runtime, `--batch`, `--event`), `wasm` (browser build) |
 | `extract/vin/lambda/` | The Lambda image (`Dockerfile.rs`) and the local smoke test |
+| `docker/` | The demo image (`web.Dockerfile`) and its web server settings |
+| `.github/workflows/images.yml` | Builds both images, pushes them to the GitHub Container Registry and attests their build provenance |
 | `extract/vin/make_models.py` | Downloads the PP-OCR models (SHA-256 pinned in `models.sha256`) and cuts the recognisers to 71 classes |
 | `extract/vin/PIPELINE.md`, `REQUIREMENTS.md` | Every step of the reader; identifier formats with their sources |
 | `extract/vin/reader.py`, `rules.py`, `evaluate.py` | Python reference of the pipeline and the rules; evaluation on a split |
@@ -550,6 +644,10 @@ change: [`docs/RESULTS.md`](docs/RESULTS.md).
 - **Run-time libraries:** [ONNX Runtime](https://github.com/microsoft/onnxruntime) and
   onnxruntime-web (MIT), [jemalloc](https://github.com/jemalloc/jemalloc) (BSD-2-Clause),
   [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache-2.0) in the demo.
+- **Container images:** the `lambda` image is built on the
+  [AWS Lambda base image](https://gallery.ecr.aws/lambda/provided) for Amazon Linux 2023. The
+  `web` image is built on [static-web-server](https://github.com/static-web-server/static-web-server)
+  (MIT or Apache-2.0). Each image also contains the models and libraries listed above.
 - **Baselines:** [RapidOCR](https://github.com/RapidAI/RapidOCR) (Apache-2.0),
   [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) (Apache-2.0),
   [docTR](https://github.com/mindee/doctr) / [OnnxTR](https://github.com/felixdittrich92/OnnxTR) (Apache-2.0),
