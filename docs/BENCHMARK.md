@@ -38,10 +38,10 @@ All runs in this repository used fakecloud 0.52.0. After you change the wrapper,
 Python with `boto3`, `numpy`, `opencv-python-headless`, `pillow` and `pillow-heif`:
 
 ```bash
-uv venv .venv-standin
+uv venv --python 3.12 .venv-standin     # numpy 2.3 needs Python 3.11 or later
 uv pip install -p .venv-standin/bin/python boto3 numpy==2.3.5 opencv-python-headless==4.10.0.84 pillow==13.0.0 pillow-heif==1.9.0
 .venv-standin/bin/python tools/standin_bench.py <photo folder> --image vin-cand-rs --engine vinread \
-  --memory 1769 --exact-memory --run-id my-run-1769 --role candidate
+  --memory 1769 --exact-memory --run-id my-run-1769 --role candidate --runs-dir /tmp/my-runs
 ```
 
 The photo folder must hold the subfolders `inspection/` and `web/` (or give `--photos` with a list
@@ -85,8 +85,8 @@ photos keep their names, labels and texts.
 ## 4. Scoreboard
 
 ```bash
-python3 tools/scoreboard.py                                        # table of every run
-python3 tools/scoreboard.py --auto --check --report SCOREBOARD.md  # choose runs by role, check every target
+python3 tools/scoreboard.py                                             # table of every run
+python3 tools/scoreboard.py --auto --check --report /tmp/SCOREBOARD.md  # choose runs by role, check every target
 ```
 
 The scoreboard uses only the Python standard library. It reads the labels and the frozen split
@@ -122,8 +122,11 @@ one plate) are in the same split.
 - **STRETCH:** at 256 MB the slowest warm photo takes at most 5 s. At 128 MB it takes at most
   29 s and the cold start at most 10 s.
 
-In the public tree some SETUP checks fail by design, because the photos are not in the
-repository (the check "photo set complete" counts the image files in `data/vin/`).
+In the public tree 4 checks fail by design, because the photos are not in the repository: the
+SETUP check "photo set complete" (it counts the image files in `data/vin/`) and the "every photo
+read" parts of the REQUIRED and STRETCH checks at 3,008, 256 and 128 MB. `config/acceptance.json`
+has every gate term (also the peak memory limit, the package size and the confidently wrong
+limit); this list gives the main ones.
 
 ## 5. Labels
 

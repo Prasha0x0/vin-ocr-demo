@@ -19,12 +19,63 @@
   <sub>The browser demo reads a chassis plate: the VIN, the status <code>ok</code> and the reason. Photo: <a href="https://commons.wikimedia.org/wiki/File:Volvo_BZL_Demonstrator_BV72_KPF_Body_and_Chassis_VIN.jpg">Volvo BZL Demonstrator BV72 KPF Body and Chassis VIN</a> by Hullian111, CC BY-SA 4.0.</sub>
 </p>
 
+## Quick start
+
+Pick one. Each takes about a minute.
+
+**1. In your browser, with nothing to install.** Open **https://vin-ocr-demo.pages.dev/** and click
+a sample photo. This is the browser version (see [Try it in your browser](#try-it-in-your-browser)).
+
+**2. The same page on your own computer.** You need [Docker](https://docs.docker.com/get-started/get-docker/)
+(Windows, macOS or Linux). The download is about 250 MB.
+
+```bash
+docker run --rm -p 8080:8080 ghcr.io/prasha0x0/vin-ocr-demo/web
+```
+
+Open http://localhost:8080, then click a sample photo or drop your own photo on the page. Press
+Ctrl+C in the terminal to stop the server.
+
+**3. Read a photo on the command line, with the Lambda image.** You need Docker. The download is
+about 220 MB. The first command gets a public photo of a bus chassis plate (by Hullian111, on
+Wikimedia Commons, CC BY-SA 4.0).
+
+Linux, macOS or WSL:
+
+```bash
+curl -sSfL -o photo.jpg "https://commons.wikimedia.org/wiki/Special:Redirect/file/Volvo_BZL_Demonstrator_BV72_KPF_Body_and_Chassis_VIN.jpg?width=1920"
+docker run --rm -v "$PWD:/w" --entrypoint /var/runtime/bootstrap ghcr.io/prasha0x0/vin-ocr-demo/lambda --batch /w/photo.jpg
+```
+
+Windows PowerShell:
+
+```powershell
+curl.exe -sSfL -o photo.jpg "https://commons.wikimedia.org/wiki/Special:Redirect/file/Volvo_BZL_Demonstrator_BV72_KPF_Body_and_Chassis_VIN.jpg?width=1920"
+docker run --rm -v "${PWD}:/w" --entrypoint /var/runtime/bootstrap ghcr.io/prasha0x0/vin-ocr-demo/lambda --batch /w/photo.jpg
+```
+
+The reader prints one JSON line for each photo. Its fields are in alphabetical order. Look for
+these three:
+
+```text
+"kind":"vin"   "status":"ok"   "text":"YV3U1W124NA207687"
+```
+
+To read your own photos, put them in the same folder and give their names:
+`--batch /w/plate1.jpg /w/plate2.jpg`. [The answer](#the-answer) explains every field.
+
+On a Mac with Apple silicon, add `--platform linux/amd64` after `docker run`. The images are for
+x86_64 processors, so Docker emulates the processor and the reader is slower.
+
 ## What it is
 
-Cars, trailers, boats and machines carry an identifier plate: a VIN on a car or a trailer, a HIN
-on a boat, or a serial number on an engine or a machine. People take photos of these plates, for
-example in an inspection. General OCR engines read all the text on a plate, but they do not know
-which text is the identifier. They are also large and slow on a small AWS Lambda.
+Cars, trailers, boats and machines carry an identifier plate: a VIN (vehicle identification
+number, 17 characters) on a car or a trailer, a HIN (hull identification number) on a boat, or a
+serial number on an engine or a machine. People take photos of these plates, for example in an
+inspection. General OCR (optical character recognition) engines read all the text on a plate, but
+they do not know which text is the identifier. They are also large and slow on a small
+[AWS Lambda](https://aws.amazon.com/lambda/) (a cloud function that runs on demand; its
+"MemorySize" setting from 128 to 10,240 MB also sets its CPU share and its price).
 
 This project reads the identifier and only the identifier. It finds the text lines, reads them,
 and applies the format rules of VINs, HINs and serial plates (check digit, maker codes, label
@@ -38,12 +89,13 @@ words such as "VIN" or "Serial No."). It answers with the identifier, its kind a
 
 - **Engine:** Rust, [ONNX Runtime](https://onnxruntime.ai/), and
   [PP-OCRv6](https://github.com/PaddlePaddle/PaddleOCR) text detectors and recognisers, cut to
-  the 71 characters that a plate can show. No OpenCV, no Python at run time.
+  the 70 characters that a plate can show (digits, letters, space and `- / . : # ( )`). No
+  OpenCV, no Python at run time.
 - **AWS Lambda:** one container image for every MemorySize from 128 MB. The reader reads
   `AWS_LAMBDA_FUNCTION_MEMORY_SIZE` and does more work when it gets more CPU.
 - **Browser:** the same Rust code, compiled to WebAssembly.
-- **Benchmark:** a local Lambda stand-in with Lambda's CPU share, 8 baselines, a scoreboard, and
-  every measured run in this repository, so you can check each number.
+- **Benchmark:** a local Lambda stand-in with Lambda's CPU share, 8 baselines and a scoreboard.
+  Every run that the scoreboard uses is in this repository, so you can check its numbers.
 
 ## Try it in your browser
 
@@ -55,82 +107,135 @@ words such as "VIN" or "Serial No."). It answers with the identifier, its kind a
 > [!NOTE]
 > **The demo is the browser version, not the Lambda.** It runs the same Rust engine, compiled to
 > WebAssembly, on your own computer. Your photo does not leave your computer. A service worker in
-> the page acts as the Lambda (`POST /ocr`), so the page shows the same JSON answer as the Lambda.
+> the page acts as the Lambda (`POST /ocr`), so the page shows an answer in the Lambda's JSON form.
+> The image steps and the rules are the same Rust code as in the Lambda, but the neural networks
+> run on onnxruntime-web 1.31 in place of ONNX Runtime 1.32, so an answer can differ a little.
 > The times on the page are the times of your computer and browser. They are not Lambda times.
 > The sample photos are public, openly licensed photos (Wikimedia Commons and Roboflow Universe),
 > each with its credit under the photo. The inspection photos of the benchmark are not in the demo.
 
 You can also select other engines in the page (RapidOCR models, Tesseract.js) to compare them.
-To run the same page on your own computer, use the `web` image (see the next section).
+To run the same page on your own computer, use the `web` image (see [Quick start](#quick-start)).
 
-## Ready-made container images
+## Container images
 
-You can pull the reader and the demo from the GitHub Container Registry. You do not have to build
-anything. You need only [Docker](https://docs.docker.com/get-started/get-docker/).
+The [Quick start](#quick-start) uses two images from the GitHub Container Registry. They are
+public: `docker pull` needs no account.
 
 | Image | What it is | Tags |
 | ----- | ---------- | ---- |
-| `ghcr.io/prasha0x0/vin-ocr-demo/lambda` | The reader as an AWS Lambda container image (x86_64) | `1c5ef901` and `latest`: the exact image of every measurement in this README. `sha-<commit>`: built from this repository by GitHub Actions. |
-| `ghcr.io/prasha0x0/vin-ocr-demo/web` | The browser demo, served on port 8080 | `2026-12-14` and `latest`: the files of https://vin-ocr-demo.pages.dev/, with the sample photos. `sha-<commit>`: built from this repository by GitHub Actions, with no sample photos. |
+| `ghcr.io/prasha0x0/vin-ocr-demo/lambda` | The reader as an AWS Lambda container image (x86_64) | `latest` and `1c5ef901`: the exact image of every measurement in this README (`1c5ef901` is the hash of the engine's sources). `sha-<commit>` and `<version>`: built from this repository by GitHub Actions. |
+| `ghcr.io/prasha0x0/vin-ocr-demo/web` | The browser demo, served on port 8080 | `latest` and `2026-12-14`: the files of https://vin-ocr-demo.pages.dev/, with its 182 sample photos. `sha-<commit>` and `<version>`: built from this repository by GitHub Actions, with no sample photos (drop your own photo). |
 
-The images are for `linux/amd64`. On a Mac with Apple silicon, add `--platform linux/amd64` to
-`docker run`. Docker then emulates the processor, so the reader is much slower.
+The `web` server sends the headers that the page needs (`Cross-Origin-Opener-Policy` and
+`Cross-Origin-Embedder-Policy`, for the WebAssembly threads). After the pull, the page works with
+no network connection.
 
-### Read a photo with the Lambda image
+### Call the reader as an AWS Lambda on your computer
 
-The Lambda base image contains the AWS Runtime Interface Emulator, so the function runs on your
-computer and takes the same events as on AWS.
+The Lambda base image contains the AWS Runtime Interface Emulator. So the function runs on your
+computer, takes the same events as on AWS and prints the same `REPORT` line. These commands need
+bash (Linux, macOS or WSL).
 
 ```bash
-docker pull ghcr.io/prasha0x0/vin-ocr-demo/lambda:1c5ef901
+MEM=3008   # the MemorySize to imitate, 128 to 10240
+# The memory limit and the CPU share (MemorySize / 1,769 vCPUs) of a Lambda of that size
+docker run --rm -d --name vin --memory ${MEM}m --memory-swap ${MEM}m --cpus $(awk "BEGIN {print $MEM / 1769}") \
+  -e AWS_LAMBDA_FUNCTION_MEMORY_SIZE=$MEM -p 9000:8080 ghcr.io/prasha0x0/vin-ocr-demo/lambda
+sleep 2
 
-# A public photo from Wikimedia Commons (Hullian111, CC BY-SA 4.0), 1,920 pixels wide
-curl -sSfL -o photo.jpg "https://commons.wikimedia.org/wiki/Special:Redirect/file/Volvo_BZL_Demonstrator_BV72_KPF_Body_and_Chassis_VIN.jpg?width=1920"
-
-# Run the function with the memory limit and the CPU share of a 3,008 MB Lambda
-docker run --rm -d --name vin --memory 3008m --memory-swap 3008m --cpus 1.7 \
-  -e AWS_LAMBDA_FUNCTION_MEMORY_SIZE=3008 -p 9000:8080 ghcr.io/prasha0x0/vin-ocr-demo/lambda:1c5ef901
-
-# Send the photo as base64 (on macOS: base64 -i photo.jpg)
+# Send photo.jpg (from the Quick start) as base64. On macOS, use: base64 -i photo.jpg
 printf '{"body_b64": "%s"}' "$(base64 -w0 photo.jpg)" > event.json
-curl -s -XPOST localhost:9000/2015-03-31/functions/function/invocations -d @event.json \
-  | python3 -c 'import json, sys; d = json.load(sys.stdin); print(d["text"], d["kind"], d["status"])'
+curl -sS -XPOST localhost:9000/2015-03-31/functions/function/invocations -d @event.json > answer.json
+grep -o '"status":"[a-z]*"' answer.json
 docker logs vin | grep REPORT
 docker rm -f vin
 ```
 
-The answer is `YV3U1W124NA207687 vin ok`. The `REPORT` line shows the time, for example
-`Duration: 654.68 ms ... Memory Size: 3008 MB`. The full answer is the JSON of
-[step 1](#1-build-the-engine-and-read-photos). Change `3008` (and `--cpus`, which is MemorySize
-divided by 1,769) to try another size.
+The `grep` prints `"status":"ok"`. The `REPORT` line shows the time and the memory, for example
+`REPORT RequestId: ... Duration: 654.68 ms Billed Duration: 655 ms Memory Size: 3008 MB`. The
+first call after the start is a cold start. Send the same event again to see a warm call. The
+emulator always reports `Max Memory Used` as the full MemorySize; it does not measure memory. The
+reader's own peak is `maxrss_mb` in the answer's `lambda` field.
+
+The function takes these events, each with one photo (JPEG, PNG or BMP):
+
+| Event | Example |
+| ----- | ------- |
+| Direct invoke | `{"body_b64": "<the photo in base64>"}` (`image_b64` also works) |
+| API Gateway REST API (v1) or HTTP API (v2), proxy integration | the photo as the request body, `"isBase64Encoded": true`. The function then answers `{"statusCode": 200, "headers": {...}, "body": "<the answer JSON>"}`. |
+| No photo in the event | the answer `{"message": "send one photo as the request body"}` (status code 400 for API Gateway events) |
 
 To use the image on AWS, copy it to an Amazon ECR repository in your account (`docker tag`, then
-`docker push`), and make a function with `PackageType Image` and architecture `x86_64`. Lambda
-takes images only from ECR. The images have one plain manifest, so Lambda accepts them.
+`docker push`). Then make a function with `PackageType Image`, architecture `x86_64` and any
+MemorySize from 128 MB. Lambda takes images only from ECR. The `lambda` images have one plain
+image manifest, so Lambda accepts them. This image was not deployed to real AWS (see
+[Limits](#limits)). Settings to choose on AWS:
 
-### Run the demo on your own computer
+- **Timeout:** the Lambda default of 3 s is too short. In the stand-in the slowest photo took
+  19.5 s at 128 MB, 17.3 s at 192 MB and at most 6.8 s from 256 MB. Use 30 s below 256 MB and
+  10 s or more from 256 MB.
+- **Photo size:** a direct invoke takes at most 6 MB and API Gateway at most 10 MB, and base64
+  makes the photo one third larger. The benchmark sent photos with a long side of at most
+  1,600 px. Resize larger photos before you send them: it makes the request small and keeps the
+  memory low.
+- **API Gateway:** for a REST API (v1), add the photo's media type (for example `image/jpeg`) to
+  the binary media types, so that the body arrives in base64. An HTTP API (v2) sends a binary body
+  in base64 by itself.
 
-```bash
-docker run --rm -p 8080:8080 ghcr.io/prasha0x0/vin-ocr-demo/web
-```
+### The answer
 
-Open http://localhost:8080. The page is the same as the online demo, and it works with no network
-connection after the pull. The server sends the headers that the page needs
-(`Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy` for the WebAssembly threads).
+The `--batch` command and the Lambda give the same main fields:
+
+| Field | Meaning |
+| ----- | ------- |
+| `text` (also `vin`) | The identifier, or an empty string |
+| `kind` | `vin`, `hin`, `serial` or `other` |
+| `status` | `ok`, `review` or `retake` (see [What it is](#what-it-is)) |
+| `reason` | Why the reader chose this status, in words |
+| `confidence` | 0 to 1, from the recogniser's character scores |
+| `checksum_ok` | `true` or `false` for a 17-character VIN (check digit), else `null` |
+| `candidates` | Other identifier-like texts on the photo |
+| `orientation` | The turn (0, 90, 180 or 270 degrees, clockwise) that made the text read left to right |
+| `method` | How the identifier was found, for example `label, below` (below a "VIN" label) |
+| `box` | The 4 corners of the identifier, as `[x, y]` pixels of the photo |
+| `items` | Every text line read: `text`, `score` (0 to 1) and `box` |
+
+A photo that the reader cannot decode gives the status `retake` with the decoder's error as the
+`reason`. `--batch` adds `file`, the time (`ms`, `cpu_ms`, and the time of each stage) and the memory
+(`rss_mb`). The Lambda adds `lambda` (`cold`, `init_s`, `maxrss_mb`, `memory_mb`), `timing`,
+`orig_size` and the fields of the earlier bench API (`backend`, `reasons`, `vins`, `mean_conf`,
+`rotation`, `quality`, `skipped_ocr`), so a client of that API can use it unchanged.
+
+### Problems
+
+| Problem | Fix |
+| ------- | --- |
+| `port is already allocated` | Another program uses the port. Use another one, for example `-p 8081:8080`, and open http://localhost:8081. |
+| `curl` prints nothing, or `Connection refused` | The function had not started. Wait 2 seconds and send the event again. |
+| `{"message": "send one photo as the request body"}` | The event had no photo. Check that `event.json` is not empty. |
+| The reader is very slow on a Mac | The images are for x86_64. Apple silicon emulates them. |
+| `curl: (22) ... 429` when you get the photo | Wikimedia Commons limits downloads. Wait a minute and try again. |
 
 ## Results
 
 **In short** (local Lambda stand-in, not real AWS; accuracy on the frozen test split of 156 photos):
 
-- **Accuracy:** 70.5% exact at 512 MB, with no confidently wrong answer. This is the same exact
-  rate as the strongest baseline, the earlier reader (70.5%, with 1.3% confidently wrong). It is
-  not better: each reader gets 10 photos right that the other gets wrong. From 1,769 MB up the
-  reader gets 69.9% exact and 81.4% within one character, with 1 confidently wrong answer (0.6%).
+- **Accuracy:** 67.3% to 70.5% exact, depending on the MemorySize. From 1,769 MB up the reader
+  gets 69.9% exact and 81.4% within one character, with 1 confidently wrong answer (0.6%). The
+  best size is 512 MB: 70.5% exact, no confidently wrong answer. (The scoreboard picks that size on
+  the test split, so 70.5% is the best of 14 results.) The strongest baseline, the earlier reader,
+  also gets 70.5% (with 1.3% confidently wrong). The reader is not better: each reader gets 10
+  photos right that the other gets wrong.
+- **By photo source:** the reader is better on the web photos (73.5% to 76.5% against 72.5%) and
+  worse on the inspection photos (55.6% to 63.0% against 66.7%). Inspection photos are the real
+  use case.
 - **Speed:** at 3,008 MB the median photo takes 372 ms and the p95 is 1,752 ms. The earlier reader
   takes 3,149 and 7,276 ms, and RapidOCR with PP-OCRv4 models 2,181 and 7,548 ms.
 - **Memory:** 97 to 169 MB peak at all sizes. At 2,048 MB and more, the baselines with a neural
   network model peak at 1.2 to 3.6 GB.
-- **Cost:** $0.010 to $0.043 per 1,000 photos (256 to 4,096 MB). Tesseract costs $0.018 to $0.042,
+- **Cost:** $0.010 to $0.043 per 1,000 photos (256 to 4,096 MB; $0.015 at 128 MB and $0.018 at
+  192 MB, which are slower). Tesseract costs $0.018 to $0.042,
   and every other Lambda baseline $0.077 or more.
 - **Small Lambdas:** it works at 128 MB (slowest photo 19.5 s, cold start 1.4 s) and at 256 MB
   (slowest photo 4.9 s, under the 5 s limit).
@@ -165,14 +270,18 @@ repository (see [Verify it yourself](#verify-it-yourself)).
 - **p50, p95:** warm handler time (Lambda REPORT `Duration`) over all 516 photos.
 - **Cost:** AWS Lambda x86_64 prices of us-east-1 for the mean billed time, plus the request price.
 - The reader is shown at 512 MB and at 3,008 MB. The scoreboard picks the 512 MB run as the one
-  closest to beating every baseline. 3,008 MB is the size of the baselines in this table.
+  closest to beating every baseline. This pick looks at the test results, so the 512 MB row is
+  the reader's best case. 3,008 MB is the size of the baselines in this table.
+- The `SCOREBOARD.md` table also gives the exact rate of each photo source (`inspection`, `web`).
 - Each baseline is shown at 3,008 MB. `SCOREBOARD.md` has every size that was measured (for
   example the earlier reader at 512, 2,048 and 4,096 MB).
 
 ### Against the original baseline reader (RapidOCR with PP-OCRv4 models)
 
 The first baseline of this project was RapidOCR with PP-OCRv4 models in a container Lambda. It was
-measured once on real AWS Lambda (x86_64, 110 photos for each size, one cold start). The same
+measured once on real AWS Lambda (x86_64, 110 photos for each size, one cold start), before this
+project. Those numbers come from that report. They are the reference table in
+[`config/acceptance.json`](config/acceptance.json); there are no run files for them. The same
 reader was then measured again in the stand-in, on the same photos as this reader.
 
 | MemorySize | Measurement | p50 | p95 | Peak memory | Cost per 1,000 | Cold start | Exact (test) |
@@ -188,11 +297,13 @@ reader was then measured again in the stand-in, on the same photos as this reade
 | | **This reader, stand-in** | **0.35 s** | **1.7 s** | **0.17 GB** | **$0.043** | **0.54 s** | **69.9%** |
 
 At each size, the reader's median is 4 to 9 times shorter than RapidOCR's (stand-in against
-stand-in) and 5 to 6 times shorter than RapidOCR's real AWS median. It uses one tenth of the
-memory or less, and at most one third of the cost.
+stand-in) and 5 to 6 times shorter than RapidOCR's real AWS median. Its peak memory is about 6% of
+RapidOCR's in the stand-in (10% to 14% of the real AWS peak), and its cost is at most one third.
 
 - The real AWS rows used other photos (110 for each size) and other code to measure. Compare them
   with care. The stand-in rows used the same 516 photos and the same method for both readers.
+- Peak memory: on real AWS it is Lambda's `Max Memory Used`; in the stand-in it is the process's
+  own peak (`ru_maxrss`).
 - RapidOCR's p95 in the stand-in is higher than on real AWS. The photo sets are different, so this
   comparison cannot tell how much of the gap comes from the photos and how much from the CPU.
 
@@ -244,10 +355,13 @@ measure, and checks fixed targets. These checks fail:
 - **Tesseract is faster than the 512 MB run.** At 3,008 MB its p50 is 358 ms (the reader at 512
   MB: 1,152 ms), its p95 is lower, and its cold start is 726 ms (the reader: 838 ms). But
   Tesseract reads only 14.1% of the photos exactly.
-- **The HTTP service** has a lower p50 (922 ms), p95 (2,982 ms) and cold start (720 ms) than the
-  512 MB run. The reader at 1,536 MB and more has a lower p50 (430 ms and less) and p95.
-- **docTR** at 3,008 and 4,096 MB has a lower p95 (3,277 and 2,559 ms) than the 512 MB run
-  (3,355 ms). The reader at 1,769 MB and more has a lower p95 (2,394 ms and less).
+- **The HTTP service** has a lower p50 (922 ms) and cold start (720 ms) than the 512 MB run. Its
+  p95 (2,982 ms) is also lower, but not by a clear margin: the 95% interval of the difference
+  includes zero, so the reader is not shown to be faster. The reader at 1,536 MB and more has a
+  lower p50 (430 ms and less) and p95.
+- **docTR** at 4,096 MB has a lower p95 (2,559 ms) than the 512 MB run (3,355 ms). At 3,008 MB its
+  p95 (3,277 ms) is lower by too little to show a difference. The reader at 1,769 MB and more has
+  a lower p95 (2,394 ms and less).
 - **The stretch targets for speed and cost** (half of the best baseline: p95 at most 696 ms, cost
   at most $0.009 per 1,000) are not met: p95 3,355 ms and $0.013 at 512 MB; the lowest cost is
   $0.010 at 256 MB.
@@ -261,27 +375,33 @@ measure, and checks fixed targets. These checks fail:
 A Lambda gets CPU in proportion to its MemorySize: 1 vCPU at 1,769 MB. The reader reads
 `AWS_LAMBDA_FUNCTION_MEMORY_SIZE` and chooses its work from it. You do not set anything.
 
-| MemorySize | Tier | Extra work | ONNX Runtime | Workers | Dev exact (363 photos) |
-| ---------- | ---- | ---------- | ------------ | ------- | ---------------------- |
-| 128, 192 MB | lite | work guard for a 29 s limit | minimal build, ORT-format models | 1 | 77.4% (128) |
-| 256-511 MB | lite | work guard for a 5 s limit | release build | 1 | 76.6% (256), 76.9% (320) |
-| 512-1,023 MB | lite | + retry of weak answers at 960 px | release | 1 | 79.1% (512, 768) |
-| 1,024-1,768 MB | mid | larger work limits, retry at 960 px | release | 1 | 79.9% |
-| 1,769-2,653 MB | full | no work limits, retry at 1,280 px, zoom on weak answers | release | 1 | 81.0% |
-| 2,654 MB and more | top | as full | release | 2 (parallel detector bands) | 81.0% |
+| MemorySize | Tier | Work guard limit | Extra work | ONNX Runtime | Workers | Dev exact (363 photos) |
+| ---------- | ---- | ---------------- | ---------- | ------------ | ------- | ---------------------- |
+| 128, 192 MB | lite | 29 s | none | minimal build, ORT-format models | 1 | 77.4% (128) |
+| 256-511 MB | lite | 5 s | none | release build | 1 | 76.6% (256), 76.9% (320) |
+| 512-1,023 MB | lite | 5 s | retry of weak answers at 960 px | release | 1 | 79.1% (512, 768) |
+| 1,024-1,768 MB | mid | 5 s | larger step limits, retry at 960 px | release | 1 | 79.9% |
+| 1,769-2,653 MB | full | 5 s | retry at 1,280 px, zoom on weak answers | release | 1 | 81.0% |
+| 2,654 MB and more | top | 5 s | as full | release | 2; 3 from 4,423 MB; 4 from 6,192 MB | 81.0% |
+
+Measured sizes: 128 to 4,096 MB. The reader runs at larger sizes too, but they were not measured.
 
 - **Work guard:** the reader counts the work of each step (detector pixels, recogniser columns).
   Before an optional step, it adds the step's estimated work. It skips the step if the total does
   not fit the time limit at this MemorySize. The count does not depend on the machine, so the same
   photo always gets the same work and the same answer.
-- **Workers** follow the CPU share, not the visible cores: `floor(MemorySize / 1769 + 0.5)`, at
-  most 4. Each worker is an ONNX Runtime session with one thread. The answer does not depend on
+- **Workers** follow the CPU share: `floor(MemorySize / 1769 + 0.5)`, at most 4 and at most the
+  visible cores. Each worker is an ONNX Runtime session with one thread. The answer does not depend on
   the number of workers.
 - **128 and 192 MB** get a 29 s limit (the API Gateway limit) instead of 5 s, so their work budget
-  is larger than at 256 MB. This is why 128 MB reads more photos correctly than 256 MB.
+  is larger than at 256 MB. This is why 128 MB reads more dev photos correctly than 256 MB
+  (77.4% against 76.6%). On the test split the two differ by one photo the other way (67.9%
+  against 68.6%).
 - **Memory:** the image uses jemalloc, and the ONNX Runtime memory arena is off.
 - The dev numbers come from the dev split, on a dev machine. They were used to tune the reader.
-  Use the test split results above to compare systems.
+  Use the test split results above to compare systems. The dev runs use 363 photos: the 360 dev
+  photos of the split and the 3 source photos of wide-shot copies (see
+  [`docs/RESULTS.md`](docs/RESULTS.md)).
 
 ## How it works
 
@@ -359,9 +479,11 @@ cd extract/vin/rs && cargo build --release -p vinread && cd ../../..
 # Tell the reader where the library and the models are
 export ORT_DYLIB_PATH=/tmp/onnxruntime-linux-x64-1.32.0/lib/libonnxruntime.so VIN_MODELS=extract/vin/models
 
-# Read photos: one JSON line per photo
-extract/vin/rs/target/release/vinread --batch /path/to/photos/*.jpg
+# Read photos: one JSON line per photo (photo.jpg from the Quick start, or your own photos)
+extract/vin/rs/target/release/vinread --batch photo.jpg
 ```
+
+Run these commands from the repository folder: `VIN_MODELS` is a relative path.
 
 `extract/vin/models/` then holds `det_v6tiny.onnx`, `det_v6small.onnx`, `rec_v6tiny.onnx`,
 `rec_v6small.onnx` and their `.chars` files. The reader writes its start-up line to stderr (for
@@ -373,12 +495,14 @@ for the photo in the screenshot above starts like this:
 ```
 
 (The fields are shown here in this order for reading; the reader writes them in alphabetical
-order.) Each line also holds `confidence`, `orientation`, `box` (the identifier's corners), `items`
-(every text line with its box and score) and the time and memory used (`ms`, `cpu_ms`, `rss_mb`).
+order.) [The answer](#the-answer) explains every field.
 
-Without a MemorySize the reader runs the full tier on all visible cores. To try a tier, set the
-MemorySize, for example `AWS_LAMBDA_FUNCTION_MEMORY_SIZE=256`. Settings are `VIN_<NAME>`
-environment variables, all listed in `extract/vin/rs/core/src/cfg.rs`. You do not need any of them.
+Without a MemorySize the reader runs the full tier on all visible cores, with no work guard. To
+try a tier, set the MemorySize, for example `AWS_LAMBDA_FUNCTION_MEMORY_SIZE=256`. The tuning
+settings are `VIN_<NAME>` environment variables, listed in `extract/vin/rs/core/src/cfg.rs`. You do
+not need any of them. The run-time paths (`VIN_MODELS`, `ORT_DYLIB_PATH`, `VIN_ORT_MIN_DYLIB`,
+`VIN_MODEL_EXT`, `VIN_BACKEND`) and the memory allocator (`LD_PRELOAD`, `MALLOC_CONF`) are set by
+`extract/vin/lambda/Dockerfile.rs`.
 
 ### 2. Build the Lambda image and run it locally
 
@@ -388,7 +512,8 @@ image as 215 to 430 MB, depending on the Docker version and storage driver (the 
 `pkg` column shows 426.5 MB, as measured on the timing machine).
 
 ```bash
-docker build -f extract/vin/lambda/Dockerfile.rs -t vin-cand-rs .
+# --provenance=false: one plain image manifest, which AWS Lambda accepts
+docker build --provenance=false -f extract/vin/lambda/Dockerfile.rs -t vin-cand-rs .
 
 # Run the function with the memory limit and the CPU share of a 1,769 MB Lambda
 docker run --rm -d --name vin --memory 1769m --memory-swap 1769m --cpus 1.0 \
@@ -401,20 +526,18 @@ docker logs vin | grep REPORT     # duration and billed duration
 docker rm -f vin
 ```
 
-The answer is the same JSON as in step 1. The `REPORT` line looks like
+The answer has the Lambda fields of [The answer](#the-answer). The `REPORT` line looks like
 `REPORT RequestId: ... Duration: 1237.63 ms Billed Duration: 1238 ms Memory Size: 1769 MB`.
-The function also takes API Gateway proxy events (v1 and v2) with a base64 body.
+The events and the deployment to AWS are in
+[Call the reader as an AWS Lambda](#call-the-reader-as-an-aws-lambda-on-your-computer).
 
 `extract/vin/lambda/rie_smoke.sh <image> <MemorySize> <photo folder>` runs every photo of a folder
 at one MemorySize, with the CPU share and the memory limit of Lambda and no network. This proves
 that the models are in the image. Set `LOCK=none` to run it without a timing lock.
 
-To deploy to AWS, push the image to Amazon ECR and make a function with `PackageType Image` and
-architecture `x86_64`. Any MemorySize from 128 MB works.
-
 To skip the build, pull the measured image and use its name in place of `vin-cand-rs`:
 `ghcr.io/prasha0x0/vin-ocr-demo/lambda:1c5ef901` (see
-[Ready-made container images](#ready-made-container-images)).
+[Container images](#container-images)).
 
 ### 3. Measure in the Lambda stand-in
 
@@ -422,6 +545,12 @@ To skip the build, pull the measured image and use its name in place of `vin-can
 to measure an image with `tools/standin_bench.py`. The baseline images come from
 `lambda/Dockerfile` (one image per engine, `--build-arg ENGINE=...`) and
 `prior/pc-reader/lambda/Dockerfile` (the earlier reader).
+
+You need photos for this step. The 68 Wikimedia Commons photos are one command away (see
+[Read the public photos with your own build](#read-the-public-photos-with-your-own-build)). The
+inspection photos are private. Give `standin_bench.py` the option `--runs-dir /tmp/my-runs`:
+without it, the new run goes into `measurements/runs/`, and the scoreboard check of
+[Verify it yourself](#verify-it-yourself) then no longer gives the published report.
 
 ### 4. Run the scoreboard
 
@@ -443,7 +572,7 @@ CLI of the version in `extract/vin/rs/Cargo.lock` (0.2.130).
 ```bash
 # The Rust core as WebAssembly
 rustup target add wasm32-unknown-unknown
-cargo install wasm-bindgen-cli --version 0.2.130
+cargo install --locked wasm-bindgen-cli --version 0.2.130
 cd extract/vin/rs
 cargo build --release -p vinread-wasm --target wasm32-unknown-unknown
 wasm-bindgen --target web --out-name vinread --out-dir pkg target/wasm32-unknown-unknown/release/vinread_wasm.wasm
@@ -470,11 +599,13 @@ line. It took 6 minutes on 8 cores.
 
 ### 6. Deploy the demo to Cloudflare Pages
 
+You need a free Cloudflare account. Give your own project name in place of `my-vin-demo`; the
+site is then `https://my-vin-demo.pages.dev/`. Run these commands in `demo/` (step 5 ends there).
+
 ```bash
-cd demo
 npx wrangler login
-npx wrangler pages project create vin-ocr-demo --production-branch main
-npx wrangler pages deploy dist --project-name vin-ocr-demo --branch main
+npx wrangler pages project create my-vin-demo --production-branch main
+npx wrangler pages deploy dist --project-name my-vin-demo --branch main
 ```
 
 The build checks the limits of Cloudflare Pages (25 MiB a file, fewer than 20,000 files). It writes
@@ -502,12 +633,18 @@ second, about 3 minutes) and scores the reader's answers against the published l
 
 ```bash
 python3 tools/web_photos.py download photos
-extract/vin/rs/target/release/vinread --batch photos/*.jpg > my_results.jsonl   # needs step 1
+
+# Read them with the measured image (no build needed) ...
+docker run --rm -v "$PWD:/w" --entrypoint sh ghcr.io/prasha0x0/vin-ocr-demo/lambda:1c5ef901 \
+  -c '/var/runtime/bootstrap --batch /w/photos/*.jpg' > my_results.jsonl
+# ... or with your own build of step 1
+extract/vin/rs/target/release/vinread --batch photos/*.jpg > my_results.jsonl
+
 python3 tools/web_photos.py score my_results.jsonl
 ```
 
 The score prints the exact rate for all 68 photos and for the test split, then each photo that is
-not exact. With the engine of this repository the first lines are:
+not exact. With the image and with the engine of this repository the first lines are:
 
 ```
  all: 68 labelled web photos, exact 39 (57.4%), confidently wrong 0 (0.0%)
@@ -522,8 +659,9 @@ photos:
 python3 tools/web_photos.py score measurements/runs/standin-fc-cand-1c5ef901-1769/results.jsonl --only photos
 ```
 
-The published run reads 42 of the 68 exactly (61.8%). Your copies come from the Commons API (1,600
-px wide), and the benchmark's copies were made in another way, so a few answers differ. To look at
+The published run reads 42 of the 68 exactly (61.8%). Your copies come from the Commons API and
+are 1,600 px wide. The benchmark's copies had a long side of at most 1,600 px, so the upright
+photos differ in size, and a few answers differ. To look at
 one photo in a published run:
 
 ```bash
@@ -546,19 +684,39 @@ docker pull ghcr.io/prasha0x0/vin-ocr-demo/lambda@sha256:db68f06453a341d5f12ceff
 
 The first command prints one line: all 14 runs measured the image
 `sha256:db68f06453a341d5f12ceff61c3fb96b1490584ab1e21e1d1f6237adbb638988`. The pull then
-succeeds and prints the same digest.
+succeeds and prints the same digest. (The timing machine used Docker's containerd image store.
+There the image ID is the digest of the image manifest, so the registry knows the image by the
+same digest.)
 
-The `sha-<commit>` images come from the GitHub Actions build of this repository
-(`.github/workflows/images.yml`). GitHub signs a record of each build: the repository, the commit
-and the build file. Check it with the
-[GitHub CLI](https://cli.github.com/):
+### Check that this repository builds the measured engine
+
+The tag `1c5ef901` is the hash of the engine's sources when they were measured. The sources in
+this repository differ from them only in comments (the names of internal machines and files are
+replaced), so their hash is different. Two checks link this repository to the measured image.
+
+First, GitHub Actions built the `1.0.0` images from this repository
+(`.github/workflows/images.yml`), and GitHub signed a record of each build: the repository, the
+commit and the build file. Check it with the [GitHub CLI](https://cli.github.com/):
 
 ```bash
-gh attestation verify oci://ghcr.io/prasha0x0/vin-ocr-demo/lambda:sha-$(git rev-parse --short=7 HEAD) \
-  --repo Prasha0x0/vin-ocr-demo
+gh attestation verify oci://ghcr.io/prasha0x0/vin-ocr-demo/lambda:1.0.0 --repo Prasha0x0/vin-ocr-demo
 ```
 
 It ends with `✓ Verification succeeded!`. Use `web` in place of `lambda` to check the demo image.
+
+Second, the `1.0.0` image gives the same answers as the measured image. With the 68 photos of
+[Read the public photos](#read-the-public-photos-with-your-own-build):
+
+```bash
+for t in 1c5ef901 1.0.0; do
+  docker run --rm -v "$PWD:/w" --entrypoint sh ghcr.io/prasha0x0/vin-ocr-demo/lambda:$t \
+    -c '/var/runtime/bootstrap --batch /w/photos/*.jpg' 2>/dev/null \
+    | python3 -c 'import json, sys; [print(d["file"], d["text"], d["status"], d["reason"]) for d in map(json.loads, sys.stdin)]' > answers-$t.txt
+done
+diff answers-1c5ef901.txt answers-1.0.0.txt && echo "same answers"
+```
+
+It prints `same answers`.
 
 ### Check that no customer data is published
 
@@ -569,7 +727,7 @@ from them is in it. You can check this:
 git ls-files | grep -iE '\.(jpe?g|png|heic|bmp)$'          # only assets/demo.jpg
 grep -c '^inspection/' measurements/labels/truth.csv         # 177 rows, opaque ids
 grep '^inspection/' measurements/labels/truth.csv | cut -d, -f2 | sort | uniq -c   # only XXXXXXXXXXXX, ? or empty
-grep -c '"redacted": true' measurements/runs/standin-fc-cand-1c5ef901-1769/results.jsonl   # 181: every call on an inspection photo
+grep -c '"redacted": true' measurements/runs/standin-fc-cand-1c5ef901-1769/results.jsonl   # 181: every call on an inspection photo (177 photos; 4 were sent twice, for the cold starts)
 ```
 
 In each run, an inspection photo has an opaque id (`inspection/insp_<hash>.jpg`). Its answer is a
@@ -667,7 +825,22 @@ change: [`docs/RESULTS.md`](docs/RESULTS.md).
 - **Labels:** models drafted and checked the labels. People have not verified them yet.
 - **Test set size:** 156 test photos. A difference of one photo is 0.6 points.
 - **Stand-in, not AWS:** the times come from a local stand-in with Lambda's CPU share. The
-  comparison is fair, but real Lambda times can differ.
+  comparison is fair, but real Lambda times can differ. This version of the image was not
+  deployed to real AWS.
+- **Tuned on dev:** the reader was tuned on the dev split. It gets 81.0% exact on dev and 69.9% on
+  test (full tier), a drop of 11 points. The earlier reader drops 3 points (73.6% to 70.5%). So
+  part of the dev gain does not carry over to new photos.
+- **Cost and cold start:** the cost uses the warm billed time and the request price. It leaves out
+  the billed start-up (INIT) time of a cold start and the price of API Gateway. The cold start
+  times leave out the time that Lambda needs to get the image from ECR.
+- **The checks:** an accuracy check passes on any gain in exact answers (the McNemar p value is
+  shown, not used). The p50 and p95 checks need a 95% interval of the difference fully below zero.
+  Cold start, memory and cost are compared as single numbers. The 342 checks have no correction
+  for many comparisons.
+- **Versions:** the images pin ONNX Runtime, the models (SHA-256), the Python packages of the
+  model steps that matter for the answer (`onnxruntime`, `rapidocr`) and the Rust crates
+  (`Cargo.lock`). They do not pin the Rust compiler of the Lambda image (stable from rustup),
+  `numpy` and `onnx` in the model step, or the base images by digest.
 - **Browser demo:** its times depend on your computer and browser. They are not Lambda times.
 - **HEIC:** the Lambda reads JPEG, PNG and BMP. The client must convert HEIC photos.
 - **Kinds:** the rules know VINs (17 characters), HINs (12) and labelled serials. A serial with no

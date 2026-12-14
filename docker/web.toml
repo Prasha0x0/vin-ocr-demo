@@ -10,7 +10,8 @@ root = "/public"
 log-level = "info"
 # Pages' headers only: no default cache headers of the server
 cache-control-headers = false
-compression = true
+# no compression: on localhost it saves nothing, and the files go out byte for byte (range requests too)
+compression = false
 directory-listing = false
 
 [advanced]

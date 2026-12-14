@@ -2,7 +2,9 @@
 
 This page lists the main design decisions and the measurement behind each. The dev rows come from
 the dev split (360 photos with a group, 363 with the wide-shot copies' sources). The test split
-was not used for any decision. "Half A / B" are the two halves of the dev split (by source group).
+was not used for any design decision. (Only the scoreboard's summary looks at it, when it picks
+the size that is closest to beating every baseline; see the README.) The dev runs behind these
+tables are not in this repository: this page is their record. "Half A / B" are the two halves of the dev split (by source group).
 A change was kept only when both halves improved or held.
 
 Rows of one table are comparable. Rows of different tables come from different machines.
@@ -13,7 +15,7 @@ Containers with the memory cap and the CPU share of Lambda, PP-OCRv6 tiny detect
 
 | | Python + numpy + onnxruntime + Pillow | Compiled (C++ first, then Rust) |
 |---|---|---|
-| 128 MB | out of memory in every variant | works: init 1.2 s, peak 129 MB |
+| 128 MB | out of memory in every variant | works: init 1.2 s, peak 129 MB (an early build; the final image peaks at 97 MB) |
 | 256 MB: init / peak RSS | 2.8 s / 173 MB | 0.5 s / 127 MB |
 
 - The ONNX Runtime memory arena adds about 56 MB. OpenCV adds about 14 MB. Both stay out.
@@ -22,7 +24,7 @@ Containers with the memory cap and the CPU share of Lambda, PP-OCRv6 tiny detect
   bit).
 - **Two ONNX Runtime libraries in the image.** The release library (35 MB) is about 30% faster.
   A minimal build with only the models' operators (8 MB, ORT-format models) needs about 25 MB less
-  at init and 45 MB less at the peak. The image uses the minimal one below 256 MB only.
+  at init and 33 to 45 MB less at the peak (two measurements). The image uses the minimal one below 256 MB only.
 - **jemalloc.** glibc 2.34 (Amazon Linux 2023) keeps the freed buffers of ONNX Runtime's runs, and
   the peak grows over a warm container's photos: 160 MB on 40 dev photos. With jemalloc the peak
   is 125 MB, at the same CPU time.

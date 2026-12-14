@@ -3,7 +3,9 @@
 # `gh attestation verify oci://<image> --repo Prasha0x0/vin-ocr-demo`).
 #   ghcr.io/prasha0x0/vin-ocr-demo/lambda   the reader as an AWS Lambda container image (x86_64)
 #   ghcr.io/prasha0x0/vin-ocr-demo/web      the browser demo, served on port 8080
-# Tags: sha-<commit> on every run; <version> and latest on a version tag (v1.2.3).
+# (in a fork: ghcr.io/<your account>/<fork name>/...)
+# Tags: sha-<commit> on every run, and <version> on a version tag (v1.2.3 gives 1.2.3).
+# `latest` is not moved here: it names the images that the README's numbers come from.
 # It runs on a version tag, and by hand from the Actions tab (images > Run).
 # The lambda image takes about 40 minutes: it builds a minimal ONNX Runtime from source.
 name: images
@@ -44,14 +46,19 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # ghcr.io/<account>/<repository>/<image>, in lower case (a fork pushes to its own packages)
+      - name: image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}/${{ matrix.name }}" >> "$GITHUB_ENV"
+
       - id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ghcr.io/prasha0x0/vin-ocr-demo/${{ matrix.name }}
+          images: ${{ env.IMAGE }}
           tags: |
             type=sha,prefix=sha-
             type=semver,pattern={{version}}
-            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}
+          flavor: |
+            latest=false
           labels: |
             org.opencontainers.image.title=${{ matrix.title }}
 
@@ -67,9 +74,12 @@ jobs:
           sbom: false
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          # the GitHub Actions cache keeps the layers (the ONNX Runtime build) for the next run
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
 
       - uses: actions/attest-build-provenance@v4
         with:
-          subject-name: ghcr.io/prasha0x0/vin-ocr-demo/${{ matrix.name }}
+          subject-name: ${{ env.IMAGE }}
           subject-digest: ${{ steps.build.outputs.digest }}
           push-to-registry: true
