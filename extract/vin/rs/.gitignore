@@ -1,0 +1,4 @@
+# build outputs (the wasm package is built by wasm-bindgen; copies are kept on the control host)
+target*/
+pkg/
+Cargo.lock.bak

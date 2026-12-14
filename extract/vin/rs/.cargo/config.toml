@@ -1,0 +1,4 @@
+# The browser build (rs/wasm): WebAssembly SIMD. Every browser that runs onnxruntime-web's
+# simd-threaded build has it, and the Rust steps (JPEG decode, resize, strips) gain from it.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "target-feature=+simd128"]

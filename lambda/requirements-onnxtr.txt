@@ -1,0 +1,8 @@
+# docTR through OnnxTR (ONNX Runtime, no torch or TensorFlow). Build with
+#   --build-arg ENGINE=doctr --build-arg REQS=onnxtr
+onnxtr[cpu]==0.10.0
+onnxruntime==1.32.0
+opencv-python-headless==4.10.0.84
+numpy==2.3.5
+pillow==13.0.0
+pillow-heif==1.9.0

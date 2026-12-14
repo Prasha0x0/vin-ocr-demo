@@ -1,0 +1,28 @@
+{
+ "run_id": "userpc-2026-12-13-easyocr",
+ "started_at": "2026-12-13T10:43:56+00:00",
+ "host": {
+  "measured_on": "user's Windows PC (hardware not recorded)",
+  "imported_on": "5bce98f73f"
+ },
+ "role": "historical",
+ "pipeline": "easyocr-1.7.2",
+ "engine": "easyocr",
+ "platform": "user-pc",
+ "memory_mb": null,
+ "arch": null,
+ "cpus": null,
+ "package_mb": null,
+ "settings": {
+  "source": "measurements/2026-12-13_user-pc_default-run/raw"
+ },
+ "photo_set": {
+  "dir": "measurements/2026-12-13_user-pc_default-run/raw",
+  "count": 307
+ },
+ "notes": "307 photos (203 unique sources), default settings, all five engines, one environment (requirements.txt)",
+ "measured_at": "2026-12-13",
+ "finished_at": "2026-12-13T10:43:56+00:00",
+ "rows": 307,
+ "public_note": "Inspection rows are redacted: opaque photo ids, stand-in answers with the same scoreboard outcome, no text read from the photo."
+}

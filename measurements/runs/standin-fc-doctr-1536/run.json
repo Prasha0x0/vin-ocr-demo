@@ -1,0 +1,180 @@
+{
+ "run_id": "standin-fc-doctr-1536",
+ "started_at": "2026-12-13T17:34:36+00:00",
+ "host": {
+  "host_id": "7a9acb691b",
+  "system": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+  "machine": "x86_64",
+  "python": "3.12.16",
+  "cpu_count": 8,
+  "cpu": "Intel(R) Xeon(R) Processor",
+  "mem_gb": 31.3
+ },
+ "role": "baseline",
+ "engine": "doctr",
+ "platform": "standin-fakecloud",
+ "memory_mb": 1536,
+ "arch": "x86_64",
+ "cpus": 0.868,
+ "visible_cpus": 1,
+ "offline": true,
+ "package_mb": 1632.0,
+ "image": "vin-ocr:doctr",
+ "image_id": "sha256:12f21976b3ce1c40189a7ccb80ede9a503428af5696c2fd5211be967d9ca3ea7",
+ "settings": {
+  "upload_size": 1600,
+  "event": "bench",
+  "params": {},
+  "env": {},
+  "repeats": 1,
+  "cold_target": 10,
+  "timeout_s": 900,
+  "cpuset": "4",
+  "exact_memory": true,
+  "warmup": "one discarded call per environment (first photo)"
+ },
+ "cpuset": "4",
+ "pipeline": "onnxtr-0.10.0 (lambda/handler.py)",
+ "photo_set": {
+  "dir": "data/vin",
+  "count": 516,
+  "list_sha256": "09532d70b70fa0ae0950f649bef1dc0b36968cf1619e01cbd8077b9fbdf031e5"
+ },
+ "notes": "host the timing host. Scheduled by schedule_baselines.py, up to 8 run(s) at once, each on its own physical cores (the timing host: 2 threads per core; cores 4-5 reserved for this run); running when this one started: standin-fc-rapid-768, standin-fc-rapid-v4-640, standin-fc-paddle-2560 (timeline: measurements/2026-12-13_standin-baselines/logs/schedule.log). Function memory limit exactly MemorySize (STANDIN_EXACT_MEMORY).",
+ "container_limits": [
+  {
+   "nano_cpus": 868000000,
+   "cpuset": "4",
+   "memory_mb": 1536,
+   "swap_mb": 1536
+  },
+  {
+   "nano_cpus": 868000000,
+   "cpuset": "4",
+   "memory_mb": 1536,
+   "swap_mb": 1536
+  },
+  {
+   "nano_cpus": 868000000,
+   "cpuset": "4",
+   "memory_mb": 1536,
+   "swap_mb": 1536
+  },
+  {
+   "nano_cpus": 868000000,
+   "cpuset": "4",
+   "memory_mb": 1536,
+   "swap_mb": 1536
+  },
+  {
+   "nano_cpus": 868000000,
+   "cpuset": "4",
+   "memory_mb": 1536,
+   "swap_mb": 1536
+  },
+  {
+   "nano_cpus": 868000000,
+   "cpuset": "4",
+   "memory_mb": 1536,
+   "swap_mb": 1536
+  },
+  {
+   "nano_cpus": 868000000,
+   "cpuset": "4",
+   "memory_mb": 1536,
+   "swap_mb": 1536
+  },
+  {
+   "nano_cpus": 868000000,
+   "cpuset": "4",
+   "memory_mb": 1536,
+   "swap_mb": 1536
+  },
+  {
+   "nano_cpus": 868000000,
+   "cpuset": "4",
+   "memory_mb": 1536,
+   "swap_mb": 1536
+  }
+ ],
+ "rows": 543,
+ "sessions": [
+  {
+   "started_at": "2026-12-13T23:25:07+00:00",
+   "host": {
+    "host_id": "7a9acb691b",
+    "system": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+    "machine": "x86_64",
+    "python": "3.12.16",
+    "cpu_count": 8,
+    "cpu": "Intel(R) Xeon(R) Processor",
+    "mem_gb": 31.3
+   },
+   "settings": {
+    "upload_size": 1600,
+    "event": "bench",
+    "params": {},
+    "env": {},
+    "repeats": 1,
+    "cold_target": 10,
+    "timeout_s": 900,
+    "cpuset": "4",
+    "exact_memory": true,
+    "warmup": "one discarded call per environment (first photo)"
+   },
+   "cpuset": "4"
+  },
+  {
+   "started_at": "2026-12-13T23:26:39+00:00",
+   "host": {
+    "host_id": "7a9acb691b",
+    "system": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+    "machine": "x86_64",
+    "python": "3.12.16",
+    "cpu_count": 8,
+    "cpu": "Intel(R) Xeon(R) Processor",
+    "mem_gb": 31.3
+   },
+   "settings": {
+    "upload_size": 1600,
+    "event": "bench",
+    "params": {},
+    "env": {},
+    "repeats": 1,
+    "cold_target": 10,
+    "timeout_s": 900,
+    "cpuset": "4",
+    "exact_memory": true,
+    "warmup": "one discarded call per environment (first photo)"
+   },
+   "cpuset": "4"
+  },
+  {
+   "started_at": "2026-12-13T23:27:20+00:00",
+   "host": {
+    "host_id": "7a9acb691b",
+    "system": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+    "machine": "x86_64",
+    "python": "3.12.16",
+    "cpu_count": 8,
+    "cpu": "Intel(R) Xeon(R) Processor",
+    "mem_gb": 31.3
+   },
+   "settings": {
+    "upload_size": 1600,
+    "event": "bench",
+    "params": {},
+    "env": {},
+    "repeats": 1,
+    "cold_target": 10,
+    "timeout_s": 900,
+    "cpuset": "4",
+    "exact_memory": true,
+    "warmup": "one discarded call per environment (first photo)"
+   },
+   "cpuset": "4"
+  }
+ ],
+ "finished_at": "2026-12-13T23:27:33+00:00",
+ "public_note": "Inspection rows are redacted: opaque photo ids, stand-in answers with the same scoreboard outcome, no text read from the photo."
+}

@@ -1,0 +1,18 @@
+# The candidate reader in Rust (the engine language of the project).
+#   core/  vinread-core: decode, detector bands, DB boxes, recogniser cascade, CTC, rules, answer JSON;
+#          inference behind a trait with two backends: `ort` (ONNX Runtime) and `tract` (pure Rust).
+#   cli/   vinread: the Lambda custom runtime (bootstrap), `--batch` for dev runs, `--event` for one event.
+# Build on a host: cargo build --release [--no-default-features --features tract]
+#   wasm/  vinread-wasm: the same reader for the browser (inference by onnxruntime-web from JavaScript);
+#          build with wasm-pack (not a default member).
+[workspace]
+members = ["core", "cli", "wasm"]
+default-members = ["core", "cli"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "unwind"   # the Lambda loop catches a panic and reports it as the invocation's error
+strip = true

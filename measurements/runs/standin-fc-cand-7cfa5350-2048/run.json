@@ -1,0 +1,67 @@
+{
+ "run_id": "standin-fc-cand-7cfa5350-2048",
+ "started_at": "2026-12-14T19:06:49+00:00",
+ "host": {
+  "host_id": "7a9acb691b",
+  "system": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+  "machine": "x86_64",
+  "python": "3.12.16",
+  "cpu_count": 8,
+  "cpu": "Intel(R) Xeon(R) Processor",
+  "mem_gb": 31.3
+ },
+ "role": "candidate",
+ "engine": "vinread",
+ "platform": "standin-fakecloud",
+ "memory_mb": 2048,
+ "arch": "x86_64",
+ "cpus": 1.158,
+ "visible_cpus": 2,
+ "offline": true,
+ "package_mb": 427.2,
+ "image": "vin-cand:7cfa5350",
+ "image_id": "sha256:70f1e0107ecc05a9e46edefffcbc83523a3051b15e7cb4d9e60bc7f4934d5e9d",
+ "settings": {
+  "upload_size": 1600,
+  "event": "bench",
+  "params": {},
+  "env": {},
+  "repeats": 1,
+  "cold_target": 10,
+  "timeout_s": 60,
+  "cpuset": "4-5",
+  "exact_memory": true,
+  "warmup": "one discarded call per environment (first photo)"
+ },
+ "cpuset": "4-5",
+ "pipeline": "vinread-rs 7cfa5350: Rust handler (extract/vin), ONNX Runtime, PP-OCRv6 det + rec, work limits chosen from AWS_LAMBDA_FUNCTION_MEMORY_SIZE (extract/vin/PIPELINE.md)",
+ "photo_set": {
+  "dir": "data/vin",
+  "count": 516,
+  "list_sha256": "09532d70b70fa0ae0950f649bef1dc0b36968cf1619e01cbd8077b9fbdf031e5"
+ },
+ "notes": "host the timing host. Candidate (extract/vin), scheduled by extract/vin/lambda/schedule_candidates.py on the timing host, up to 4 runs at once, each on its own physical cores (cores 4-5 reserved for this run); running when this one started: standin-fc-cand-7cfa5350-128, standin-fc-cand-7cfa5350-1024, standin-fc-cand-7cfa5350-1536 (timeline: measurements/2026-12-14_candidate-7cfa5350/schedule.log). Function memory limit exactly MemorySize.",
+ "container_limits": [
+  {
+   "nano_cpus": 1158000000,
+   "cpuset": "4-5",
+   "memory_mb": 2048,
+   "swap_mb": 2048
+  },
+  {
+   "nano_cpus": 1158000000,
+   "cpuset": "4-5",
+   "memory_mb": 2048,
+   "swap_mb": 2048
+  },
+  {
+   "nano_cpus": 1158000000,
+   "cpuset": "4-5",
+   "memory_mb": 2048,
+   "swap_mb": 2048
+  }
+ ],
+ "rows": 526,
+ "finished_at": "2026-12-14T19:15:10+00:00",
+ "public_note": "Inspection rows are redacted: opaque photo ids, stand-in answers with the same scoreboard outcome, no text read from the photo."
+}

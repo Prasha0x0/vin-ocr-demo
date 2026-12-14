@@ -1,0 +1,174 @@
+{
+ "run_id": "standin-fc-pc-reader-512",
+ "started_at": "2026-12-13T19:01:20+00:00",
+ "host": {
+  "host_id": "7a9acb691b",
+  "system": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+  "machine": "x86_64",
+  "python": "3.12.16",
+  "cpu_count": 8,
+  "cpu": "Intel(R) Xeon(R) Processor",
+  "mem_gb": 31.3
+ },
+ "role": "baseline",
+ "engine": "pc-reader",
+ "platform": "standin-fakecloud",
+ "memory_mb": 512,
+ "arch": "x86_64",
+ "cpus": 0.289,
+ "visible_cpus": 1,
+ "offline": true,
+ "package_mb": 1268.0,
+ "image": "vin-ocr:pc-reader",
+ "image_id": "sha256:78d978bbc7f1ce84e631eb03cf49f40232d01eb465f1615c8b5adfa5af1d030a",
+ "settings": {
+  "upload_size": 1600,
+  "event": "pc-reader",
+  "params": {},
+  "env": {},
+  "repeats": 1,
+  "cold_target": 10,
+  "timeout_s": 900,
+  "cpuset": "6",
+  "exact_memory": true,
+  "warmup": "one discarded call per environment (first photo)"
+ },
+ "cpuset": "6",
+ "pipeline": "pc-reader ocr_vin.py (rapidocr 3.10.0, prior/pc-reader/lambda)",
+ "photo_set": {
+  "dir": "data/vin",
+  "count": 516,
+  "list_sha256": "09532d70b70fa0ae0950f649bef1dc0b36968cf1619e01cbd8077b9fbdf031e5"
+ },
+ "notes": "host the timing host. Scheduled by schedule_baselines.py, up to 8 run(s) at once, each on its own physical cores (the timing host: 2 threads per core; cores 6-7 reserved for this run); running when this one started: standin-fc-rapid-768, standin-fc-rapid-v4-640, standin-fc-easyocr-2560 (timeline: measurements/2026-12-13_standin-baselines/logs/schedule.log). Function memory limit exactly MemorySize (STANDIN_EXACT_MEMORY).",
+ "container_limits": [
+  {
+   "nano_cpus": 289000000,
+   "cpuset": "6",
+   "memory_mb": 512,
+   "swap_mb": 512
+  },
+  {
+   "nano_cpus": 289000000,
+   "cpuset": "6",
+   "memory_mb": 512,
+   "swap_mb": 512
+  },
+  {
+   "nano_cpus": 289000000,
+   "cpuset": "6",
+   "memory_mb": 512,
+   "swap_mb": 512
+  },
+  {
+   "nano_cpus": 289000000,
+   "cpuset": "4",
+   "memory_mb": 512,
+   "swap_mb": 512
+  },
+  {
+   "nano_cpus": 289000000,
+   "cpuset": "4",
+   "memory_mb": 512,
+   "swap_mb": 512
+  },
+  {
+   "nano_cpus": 289000000,
+   "cpuset": "4",
+   "memory_mb": 512,
+   "swap_mb": 512
+  },
+  {
+   "nano_cpus": 289000000,
+   "cpuset": "4",
+   "memory_mb": 512,
+   "swap_mb": 512
+  },
+  {
+   "nano_cpus": 289000000,
+   "cpuset": "0",
+   "memory_mb": 512,
+   "swap_mb": 512
+  }
+ ],
+ "rows": 547,
+ "sessions": [
+  {
+   "started_at": "2026-12-13T23:27:50+00:00",
+   "host": {
+    "host_id": "7a9acb691b",
+    "system": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+    "machine": "x86_64",
+    "python": "3.12.16",
+    "cpu_count": 8,
+    "cpu": "Intel(R) Xeon(R) Processor",
+    "mem_gb": 31.3
+   },
+   "settings": {
+    "upload_size": 1600,
+    "event": "pc-reader",
+    "params": {},
+    "env": {},
+    "repeats": 1,
+    "cold_target": 10,
+    "timeout_s": 900,
+    "cpuset": "4",
+    "exact_memory": true,
+    "warmup": "one discarded call per environment (first photo)"
+   },
+   "cpuset": "4"
+  },
+  {
+   "started_at": "2026-12-13T23:38:12+00:00",
+   "host": {
+    "host_id": "7a9acb691b",
+    "system": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+    "machine": "x86_64",
+    "python": "3.12.16",
+    "cpu_count": 8,
+    "cpu": "Intel(R) Xeon(R) Processor",
+    "mem_gb": 31.3
+   },
+   "settings": {
+    "upload_size": 1600,
+    "event": "pc-reader",
+    "params": {},
+    "env": {},
+    "repeats": 1,
+    "cold_target": 10,
+    "timeout_s": 900,
+    "cpuset": "4",
+    "exact_memory": true,
+    "warmup": "one discarded call per environment (first photo)"
+   },
+   "cpuset": "4"
+  },
+  {
+   "started_at": "2026-12-13T23:39:57+00:00",
+   "host": {
+    "host_id": "7a9acb691b",
+    "system": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+    "machine": "x86_64",
+    "python": "3.12.16",
+    "cpu_count": 8,
+    "cpu": "Intel(R) Xeon(R) Processor",
+    "mem_gb": 31.3
+   },
+   "settings": {
+    "upload_size": 1600,
+    "event": "pc-reader",
+    "params": {},
+    "env": {},
+    "repeats": 1,
+    "cold_target": 10,
+    "timeout_s": 900,
+    "cpuset": "0",
+    "exact_memory": true,
+    "warmup": "one discarded call per environment (first photo)"
+   },
+   "cpuset": "0"
+  }
+ ],
+ "finished_at": "2026-12-13T23:41:05+00:00",
+ "public_note": "Inspection rows are redacted: opaque photo ids, stand-in answers with the same scoreboard outcome, no text read from the photo."
+}

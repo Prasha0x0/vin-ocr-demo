@@ -1,0 +1,143 @@
+{
+ "run_id": "standin-fc-paddle-2048",
+ "started_at": "2026-12-13T19:35:49+00:00",
+ "host": {
+  "host_id": "7a9acb691b",
+  "system": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+  "machine": "x86_64",
+  "python": "3.12.16",
+  "cpu_count": 8,
+  "cpu": "Intel(R) Xeon(R) Processor",
+  "mem_gb": 31.3
+ },
+ "role": "baseline",
+ "engine": "paddle",
+ "platform": "standin-fakecloud",
+ "memory_mb": 2048,
+ "arch": "x86_64",
+ "cpus": 1.158,
+ "visible_cpus": 2,
+ "offline": true,
+ "package_mb": 2781.9,
+ "image": "vin-ocr:paddle",
+ "image_id": "sha256:e93d94eef90f429695d770f03e34c000f74876f03a149b4854c0a1453167b232",
+ "settings": {
+  "upload_size": 1600,
+  "event": "bench",
+  "params": {},
+  "env": {},
+  "repeats": 1,
+  "cold_target": 10,
+  "timeout_s": 60,
+  "cpuset": "0-1",
+  "exact_memory": true,
+  "warmup": "one discarded call per environment (first photo)"
+ },
+ "cpuset": "0-1",
+ "pipeline": "paddleocr-3.8.0 (lambda/handler.py)",
+ "photo_set": {
+  "dir": "data/vin",
+  "count": 516,
+  "list_sha256": "09532d70b70fa0ae0950f649bef1dc0b36968cf1619e01cbd8077b9fbdf031e5"
+ },
+ "notes": "host the timing host. Scheduled by schedule_baselines.py, up to 8 run(s) at once, each on its own physical cores (the timing host: 2 threads per core; cores 0-1 reserved for this run); running when this one started: standin-fc-pc-reader-512, standin-fc-rapid-2048, standin-fc-rapid-v4-2048 (timeline: measurements/2026-12-13_standin-baselines/logs/schedule.log). Function memory limit exactly MemorySize (STANDIN_EXACT_MEMORY).",
+ "container_limits": [
+  {
+   "nano_cpus": 1158000000,
+   "cpuset": "0-1",
+   "memory_mb": 2048,
+   "swap_mb": 2048
+  },
+  {
+   "nano_cpus": 1158000000,
+   "cpuset": "0-1",
+   "memory_mb": 2048,
+   "swap_mb": 2048
+  },
+  {
+   "nano_cpus": 1158000000,
+   "cpuset": "0-1",
+   "memory_mb": 2048,
+   "swap_mb": 2048
+  },
+  {
+   "nano_cpus": 1158000000,
+   "cpuset": "6-7",
+   "memory_mb": 2048,
+   "swap_mb": 2048
+  },
+  {
+   "nano_cpus": 1158000000,
+   "cpuset": "6-7",
+   "memory_mb": 2048,
+   "swap_mb": 2048
+  },
+  {
+   "nano_cpus": 1158000000,
+   "cpuset": "6-7",
+   "memory_mb": 2048,
+   "swap_mb": 2048
+  },
+  {
+   "nano_cpus": 1158000000,
+   "cpuset": "6-7",
+   "memory_mb": 2048,
+   "swap_mb": 2048
+  }
+ ],
+ "rows": 545,
+ "sessions": [
+  {
+   "started_at": "2026-12-13T23:30:04+00:00",
+   "host": {
+    "host_id": "7a9acb691b",
+    "system": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+    "machine": "x86_64",
+    "python": "3.12.16",
+    "cpu_count": 8,
+    "cpu": "Intel(R) Xeon(R) Processor",
+    "mem_gb": 31.3
+   },
+   "settings": {
+    "upload_size": 1600,
+    "event": "bench",
+    "params": {},
+    "env": {},
+    "repeats": 1,
+    "cold_target": 10,
+    "timeout_s": 60,
+    "cpuset": "6-7",
+    "exact_memory": true,
+    "warmup": "one discarded call per environment (first photo)"
+   },
+   "cpuset": "6-7"
+  },
+  {
+   "started_at": "2026-12-13T23:32:56+00:00",
+   "host": {
+    "host_id": "7a9acb691b",
+    "system": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+    "machine": "x86_64",
+    "python": "3.12.16",
+    "cpu_count": 8,
+    "cpu": "Intel(R) Xeon(R) Processor",
+    "mem_gb": 31.3
+   },
+   "settings": {
+    "upload_size": 1600,
+    "event": "bench",
+    "params": {},
+    "env": {},
+    "repeats": 1,
+    "cold_target": 10,
+    "timeout_s": 60,
+    "cpuset": "6-7",
+    "exact_memory": true,
+    "warmup": "one discarded call per environment (first photo)"
+   },
+   "cpuset": "6-7"
+  }
+ ],
+ "finished_at": "2026-12-13T23:33:27+00:00",
+ "public_note": "Inspection rows are redacted: opaque photo ids, stand-in answers with the same scoreboard outcome, no text read from the photo."
+}

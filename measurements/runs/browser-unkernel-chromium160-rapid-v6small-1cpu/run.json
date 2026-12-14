@@ -1,0 +1,48 @@
+{
+ "run_id": "browser-unkernel-chromium160-rapid-v6small-1cpu",
+ "started_at": "2026-12-13T17:42:57+00:00",
+ "host": {
+  "host_id": "f829e8c60d",
+  "system": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "python": "3.12.3",
+  "cpu_count": 8,
+  "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+  "mem_gb": 51.0,
+  "gpu": [
+   "Tesla T4, 15360 MiB"
+  ]
+ },
+ "role": "historical",
+ "pipeline": "lambda/handler.py (rapidocr-3.10.1) in an aarch64 Debian 13 guest, unkernel 0.3.0-261211 in headless Chromium 160, 1 guest CPU, 2048 MiB guest memory, disks read in 1 MiB Range requests from 24 MiB parts",
+ "engine": "rapid-unkernel",
+ "platform": "browser",
+ "memory_mb": null,
+ "arch": "arm64 (emulated)",
+ "cpus": 1,
+ "visible_cpus": 1,
+ "offline": true,
+ "package_mb": null,
+ "settings": {
+  "upload_size": 1600,
+  "rotate": "0",
+  "mode": "color",
+  "kind": "vin",
+  "gate": "report"
+ },
+ "photo_set": {
+  "dir": "data/vin/web",
+  "count": 1,
+  "list_sha256": "1f97ca1c8c4b8833bdb6eb6fb055a3aad540487a0950546ab46f5619f1be4a5a"
+ },
+ "notes": "host the GPU host; test A; 1 dev photo read twice; served from localhost; 4 vCPU (taskset); no network in the guest",
+ "boot_s": 0.3,
+ "init_s": 243.151,
+ "guest_maxrss_after_init_mb": 557,
+ "tab_peak_mb": 1321,
+ "browser": "chromium 160.0.8195.19",
+ "download_mb": 226.0,
+ "finished_at": "2026-12-13T17:42:57+00:00",
+ "rows": 2,
+ "public_note": "Inspection rows are redacted: opaque photo ids, stand-in answers with the same scoreboard outcome, no text read from the photo."
+}
