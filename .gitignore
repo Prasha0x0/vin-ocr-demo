@@ -1,0 +1,24 @@
+# local settings and secrets
+.env
+.env/
+
+# environments and caches
+.venv
+.venv-*/
+__pycache__/
+*.pyc
+
+# photos and labels are not in this repository (data/README.md); only the credits file is
+data/*
+!data/README.md
+!data/web_photo_credits.csv
+
+# generated output
+results/
+extract/vin/models/
+extract/vin/rs/target*/
+extract/vin/rs/pkg/
+demo/dist/
+node_modules/
+.wrangler/
+*.log

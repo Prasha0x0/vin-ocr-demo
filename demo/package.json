@@ -1,0 +1,20 @@
+{
+  "name": "vin-ocr-browser-demo",
+  "private": true,
+  "type": "module",
+  "description": "Static browser demo: a service worker stands in for the OCR Lambda (POST /ocr); OCR runs in the browser.",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "node tests/serve.mjs dist 8080",
+    "test": "node tests/smoke.mjs"
+  },
+  "dependencies": {
+    "@tesseract.js-data/eng": "1.0.0",
+    "onnxruntime-web": "1.31.1",
+    "tesseract.js": "7.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.66.0"
+  }
+}

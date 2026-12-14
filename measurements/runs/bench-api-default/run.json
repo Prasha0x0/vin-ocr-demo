@@ -1,0 +1,45 @@
+{
+ "run_id": "bench-api-default",
+ "started_at": "2026-12-13T15:54:24+00:00",
+ "host": {
+  "host_id": "47cf799081",
+  "system": "Linux-6.12.121+deb13-amd64-x86_64-with-glibc2.41",
+  "machine": "x86_64",
+  "python": "3.12.16",
+  "cpu_count": 4,
+  "cpu": "AMD EPYC 7663 56-Core Processor",
+  "mem_gb": 12.0
+ },
+ "role": "baseline",
+ "pipeline": "http-service (apigw)",
+ "engine": "bench",
+ "platform": "bench-api",
+ "memory_mb": 3008,
+ "arch": null,
+ "cpus": 1.7,
+ "visible_cpus": null,
+ "offline": null,
+ "package_mb": null,
+ "settings": {
+  "rotate": "0",
+  "mode": "color",
+  "max_side": "0",
+  "min_score": "0",
+  "kind": "vin",
+  "gate": "report",
+  "upload_size": 1600,
+  "repeat": 3
+ },
+ "photo_set": {
+  "dir": "data/vin/inspection",
+  "count": 516,
+  "list_sha256": "f5c4d502d495b85f7ba16b47a501f44b847c361b93750a12b271ab807f5b5e38"
+ },
+ "api_host": "api.ocr-service.example",
+ "notes": "measured with tools/bench_client.py",
+ "errors": 0,
+ "calls": 1548,
+ "finished_at": "2026-12-13T16:41:32+00:00",
+ "rows": 1548,
+ "public_note": "Inspection rows are redacted: opaque photo ids, stand-in answers with the same scoreboard outcome, no text read from the photo."
+}

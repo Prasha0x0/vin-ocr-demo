@@ -1,0 +1,8 @@
+# Keep LF line endings in every checkout: the scripts run on Linux hosts and in containers.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.onnx binary
+*.wasm binary
