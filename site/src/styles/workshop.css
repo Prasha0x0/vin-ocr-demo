@@ -80,3 +80,9 @@
 .compare-row b {text-align:right;font-variant-numeric:tabular-nums;}
 .compare-row svg {width:100%;height:9px;fill:var(--ink);}
 .compare-row:last-child svg {fill:var(--line);}
+
+@media screen {
+  .workshop>section {content-visibility:auto;contain-intrinsic-size:auto 440px;}
+  .workshop>.photo-story {contain-intrinsic-size:auto 620px;}
+  .workshop>.results-story {contain-intrinsic-size:auto 880px;}
+}
