@@ -20,5 +20,5 @@ test('remainder ten uses X',()=>{
   assert.equal(calculate(vin).digit,'X');
 });
 test('length and excluded letters',()=>{
-  for(const bad of [invented.slice(1),invented+'7',...['I','O','Q'].map(c=>c+invented.slice(1))]) assert.equal(calculate(bad),null);
+  for(const bad of [invented.slice(1),invented+'7','ß'+invented.slice(2),...['I','O','Q'].map(c=>c+invented.slice(1))]) assert.equal(calculate(bad),null);
 });

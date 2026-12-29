@@ -54,7 +54,8 @@ function update(){
 input.addEventListener('input',update);
 document.querySelector('#change')!.addEventListener('click',()=>{
   const value=calculate(input.value)?input.value.toUpperCase():invented;
-  input.value=value.slice(0,-1)+(value.endsWith('7')?'8':'7');update();
+  const lastValue=calculate(value)!.cells[16].value;
+  input.value=value.slice(0,-1)+(lastValue===7?'8':'7');update();
 });
 document.querySelector('#reset')!.addEventListener('click',()=>{input.value=invented;update()});
 </script>
