@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://vin-ocr-demo.pages.dev/"><img src="https://img.shields.io/badge/demo-open%20in%20browser-2ea44f" alt="Open the browser demo"></a>
+  <a href="https://vin-ocr.prashansa.com.np/">vin-ocr.prashansa.com.np</a> · <a href="https://vin-ocr-demo.pages.dev/">Open the live reader</a><br>
   <img src="https://img.shields.io/badge/engine-Rust-b7410e" alt="Rust">
   <img src="https://img.shields.io/badge/AWS%20Lambda-from%20128%20MB-ff9900" alt="AWS Lambda from 128 MB">
   <img src="https://img.shields.io/badge/models-PP--OCRv6-blue" alt="PP-OCRv6">
@@ -14,9 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="https://vin-ocr-demo.pages.dev/"><img src="assets/demo.jpg" width="760" alt="The browser demo reads the VIN on a bus chassis plate. Every text line found has a box on the photo. The answer card shows the VIN, the status ok, the kind vin and the reason: 17 characters after a VIN label, check digit valid."></a>
-  <br>
-  <sub>The browser demo reads a chassis plate. Photo: <a href="https://commons.wikimedia.org/wiki/File:Volvo_BZL_Demonstrator_BV72_KPF_Body_and_Chassis_VIN.jpg">Volvo BZL Demonstrator BV72 KPF Body and Chassis VIN</a> by Hullian111, CC BY-SA 4.0.</sub>
+  <a href="https://vin-ocr.prashansa.com.np/"><img src="assets/site.webp" width="960" alt="Reading steel, the Plate Reader workshop site, with its invented stamped metal plate and film controls."></a>
 </p>
 
 ## What it is
@@ -45,28 +43,25 @@ page.
 ## Quick start
 
 Read a photo on the command line with the Lambda image. You need
-[Docker](https://docs.docker.com/get-started/get-docker/) (the download is about 220 MB). The first
-command gets the public photo above.
+[Docker](https://docs.docker.com/get-started/get-docker/) (the download is about 220 MB). From the repository root, read the invented plate used in the film.
 
 Linux, macOS or WSL:
 
 ```bash
-curl -sSfL -A "vin-ocr-demo-quickstart" -o photo.jpg "https://commons.wikimedia.org/wiki/Special:Redirect/file/Volvo_BZL_Demonstrator_BV72_KPF_Body_and_Chassis_VIN.jpg?width=1920"
-docker run --rm -v "$PWD:/w" --entrypoint /var/runtime/bootstrap ghcr.io/prasha0x0/vin-ocr-demo/lambda:7cfa5350 --batch /w/photo.jpg \
+docker run --rm -v "$PWD:/w" --entrypoint /var/runtime/bootstrap ghcr.io/prasha0x0/vin-ocr-demo/lambda:7cfa5350 --batch /w/site/src/data/plate.jpg \
   2>/dev/null | grep -oE '"(kind|reason|status)":"[^"]*"|"text":"[^"]*","vin"' | sed 's/,"vin"$//'
 ```
 
 Windows PowerShell:
 
 ```powershell
-curl.exe -sSfL -A "vin-ocr-demo-quickstart" -o photo.jpg "https://commons.wikimedia.org/wiki/Special:Redirect/file/Volvo_BZL_Demonstrator_BV72_KPF_Body_and_Chassis_VIN.jpg?width=1920"
-docker run --rm -v "${PWD}:/w" --entrypoint /var/runtime/bootstrap ghcr.io/prasha0x0/vin-ocr-demo/lambda:7cfa5350 --batch /w/photo.jpg 2>$null | ConvertFrom-Json | Format-List text, kind, status, reason
+docker run --rm -v "${PWD}:/w" --entrypoint /var/runtime/bootstrap ghcr.io/prasha0x0/vin-ocr-demo/lambda:7cfa5350 --batch /w/site/src/data/plate.jpg 2>$null | ConvertFrom-Json | Format-List text, kind, status, reason
 ```
 
-The answer:
+The answer on the invented plate:
 
 ```text
-text   : YV3U1W124NA207687
+text   : 0NP7T4KA3R1000017
 kind   : vin
 status : ok
 reason : 17 characters after a VIN label, check digit valid
@@ -307,5 +302,4 @@ and their sources: [extract/vin/REQUIREMENTS.md](extract/vin/REQUIREMENTS.md).
   and [Tesseract](https://github.com/tesseract-ocr/tesseract) (all Apache-2.0). Stand-in:
   [fakecloud](https://github.com/faiscadev/fakecloud).
 - **Photos:** Wikimedia Commons and two Roboflow Universe datasets, one licence for each photo in
-  [data/web_photo_credits.csv](data/web_photo_credits.csv). The screenshot shows a CC BY-SA 4.0
-  photo by Hullian111, so it is also under CC BY-SA 4.0.
+  [data/web_photo_credits.csv](data/web_photo_credits.csv). The older demo image in `assets/demo.jpg` credits Hullian111 (CC BY-SA 4.0).
