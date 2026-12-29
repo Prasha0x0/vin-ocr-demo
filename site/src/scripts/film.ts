@@ -1,3 +1,4 @@
+import rendererCheckUrl from './renderer-check.ts?worker&url';
 import config from '../../site.config.mjs';
 
 interface Scene {
@@ -171,19 +172,40 @@ function configure() {
     useStills();
   }
 }
+let rendererCheck: Promise<boolean | null> | undefined;
+function inspectRenderer(): Promise<boolean | null> {
+  if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined')
+    return Promise.resolve(null);
+  return new Promise(resolve=>{
+    const worker = new Worker(rendererCheckUrl,{type:'module'});
+    const finish=(result:boolean | null)=>{
+      clearTimeout(timeout);
+      worker.terminate();
+      resolve(result);
+    };
+    const timeout=window.setTimeout(()=>finish(null),4000);
+    worker.onmessage=event=>finish(event.data);
+    worker.onerror=()=>finish(null);
+  });
+}
 async function build() {
   const ticket = generation;
   building = true;
   const fresh = document.createElement('canvas');
   let replacement: Scene | undefined;
   try {
-    const gl = document.createElement('canvas').getContext('webgl2');
+    const software = capture ? false : await (rendererCheck ??= inspectRenderer());
+    if (software) throw Error('Software renderer');
+    if (ticket !== generation || !active()) return;
+    const gl = fresh.getContext('webgl2',{antialias:true});
     if (!gl) throw Error('WebGL unavailable');
-    const info = gl.getExtension('WEBGL_debug_renderer_info');
-    const renderer = String(gl.getParameter(info?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER));
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    if (!capture && /swiftshader|llvmpipe|software|softpipe|basic render/i.test(renderer))
-      throw Error('Software renderer');
+    if (software === null) {
+      const info=gl.getExtension('WEBGL_debug_renderer_info');
+      if (/swiftshader|llvmpipe|software|softpipe|basic render/i.test(String(gl.getParameter(info?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER)))) {
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
+        throw Error('Software renderer');
+      }
+    }
     const api: {
       loadData?: () => Promise<unknown>;
       createScene: (c: HTMLCanvasElement, d: any) => Scene | Promise<Scene>;
@@ -232,7 +254,7 @@ function animate(now: number) {
       sampleTotal = 0;
     }
   }
-  if (tier < 3 || now - lastDraw >= 32) {
+  if (fallback ? now - lastDraw >= 80 : tier < 3 || now - lastDraw >= 32) {
     draw();
     lastDraw = now;
   }
