@@ -82,6 +82,29 @@ if(parts.includes('lighthouse')){
           await page.waitForFunction(()=>document.querySelector('#film').dataset.tier==='stills');
           await page.evaluate(()=>window.__film.seek(0));
         }
+        if(route==='/lab/'){
+          const sample=page.getByLabel('Invented VIN',{exact:true});
+          await page.getByRole('button',{name:'Change one character'}).click();
+          assert.match(await page.locator('#verdict').innerText(),/Mismatch/);
+          await sample.fill('Q');
+          assert.equal(await sample.getAttribute('aria-invalid'),'true');
+          await page.getByRole('button',{name:'Restore invented VIN'}).click();
+          assert.match(await page.locator('#verdict').innerText(),/Match.*256/);
+        }
+        if(route==='/' && theme==='light'){
+          const gpuFree=await browser.newContext({reducedMotion:'reduce'});
+          try{
+            await gpuFree.addInitScript(()=>{
+              const original=HTMLCanvasElement.prototype.getContext;
+              HTMLCanvasElement.prototype.getContext=function(type,...args){
+                return type.startsWith('webgl')?null:original.call(this,type,...args);
+              };
+            });
+            const p=await gpuFree.newPage();await p.goto(origin+'/?film=20');
+            await p.waitForFunction(()=>document.querySelector('#film').dataset.tier==='stills');
+            assert.match(await p.locator('#film-time').getAttribute('aria-valuetext'),/Proof/);
+          }finally{await gpuFree.close()}
+        }
         const plain=await browser.newContext({javaScriptEnabled:false});
         try{
           const p=await plain.newPage();await p.goto(origin+route);

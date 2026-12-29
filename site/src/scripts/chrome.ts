@@ -103,4 +103,3 @@ if (notes.length) {
     notes.forEach((note, index) => { note.open = previouslyOpen[index] ?? margin.matches; });
   });
 }
-

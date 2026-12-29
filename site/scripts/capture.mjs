@@ -56,6 +56,7 @@ await withBrowser(async(origin,browser)=>{
       for(const [name,max] of [['poster.webp',300000],['loop.mp4',2000000],['loop.webp',2500000]]){
         const {size}=await stat(join(dir,name));console.log(name,size);if(size>=max)throw Error(name+' exceeds its size limit');
       }
+      await copyFile(new URL('../src/data/card.json',import.meta.url),join(dir,'card.json'));
     }finally{await rm(temp,{recursive:true,force:true})}
   }
 },['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);
