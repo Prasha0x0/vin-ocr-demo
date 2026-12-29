@@ -258,8 +258,7 @@ and their sources: [extract/vin/REQUIREMENTS.md](extract/vin/REQUIREMENTS.md).
   the deploy steps ran in the stand-in only.
 - **Labels:** models drafted and checked the labels. People have not verified them yet.
 - **Small test set:** 156 test photos, so one photo is 0.6 points.
-- **Tuned on dev:** the reader gets 81.7% exact on the dev split and 69.9% on the test split
-  (1,769 MB). Part of the tuning does not carry over to new photos.
+- **Tuned on dev:** at 1,769 MB, the reader scored 69.9% exact on the frozen test split and 81.7% on the development split used for tuning. Both scores include correct abstentions.
 - **Most answers go to a person:** about two thirds of the test photos get `review` or `retake`.
   The reader prefers "not sure" to a wrong `ok`.
 - **Kinds:** VINs, HINs and labelled serials. A serial with no label and no fixed format gets
