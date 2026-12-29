@@ -27,7 +27,7 @@ const starting=calculate(invented)!;
 </div></div><div class="pipeline-notes"><div><h3>3. Recognise the text</h3><p>The saved recogniser readings below follow the detector’s order. The identifier is invented.</p>
 <ol>{answer.items.map(item=><li><code>{item.text}</code> · score {item.score}</li>)}</ol>
 </div><div><h3>4. Consider candidates</h3><p>The saved <code>candidates</code> array is empty. The engine still returned a selected line in <code>text</code>.</p>
-</div><div><h3>5. Check the rule</h3><p>The saved <code>checksum_ok</code> is {String(answer.checksum_ok)}. The calculator above independently evaluates the same position weights.</p>
+</div><div><h3>5. Check the rule</h3><p>The recogniser read the leading zero as O. The VIN rules convert O to 0 because the letter O cannot occur in a VIN. The saved <code>checksum_ok</code> is {String(answer.checksum_ok)}. The calculator above independently evaluates the same position weights.</p>
 </div><div><h3>6. Return the answer</h3><p><strong class="match">✓ {answer.status}</strong> · {answer.kind} · invented <code>{answer.text}</code><br/>{answer.reason}.</p>
 <a href={raw} download="answer.json">Download the saved JSON</a></div></div></section>
 </article></Base>

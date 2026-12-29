@@ -15,7 +15,7 @@ const config = {
   film:{focus:'center',duration:26,chapters:[
     ['plate',0,'Plate','Light across steel','A grazing light catches the stamped edges.','The plate carries an invented vehicle identifier. Four rivets hold it in place.'],
     ['finding',5,'Finding','Find the lines','The detector outlines three lines on the plate.','These quadrilaterals come from one saved run of the published reader.'],
-    ['reading',8.7,'Reading','Lift the impression','Seventeen impressions rise from the metal.','Each piece keeps its place in the line that the engine read.'],
+    ['reading',8.7,'Reading','Lift the impression','The recogniser read the first stamp as the letter O.','The stamped pieces rise into a row. The VIN rules convert the initial O to the digit zero.'],
     ['rules',13,'Rules','Read the parts','Maker, descriptor, check digit, year, plant and serial.','The ninth position ties the stamped row to a calculation.'],
     ['proof',17.5,'Proof','Seat the check digit','256 divided by 11 leaves 3.','The ninth character matches. The engine returned ok because it found 17 characters after a VIN label and a valid check digit.'],
     ['return',22,'Return','Back to the bench','The pieces settle into their original impressions.','The light leaves the face of the plate.']

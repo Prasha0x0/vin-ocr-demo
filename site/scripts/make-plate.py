@@ -20,7 +20,7 @@ draw.text((108, 70), "IDENTIFICATION  /  VIN", font=font(43, True), fill=240)
 draw.text((110, 490), "INVENTED SPECIMEN", font=font(32, True), fill=255)
 draw.line((110, 161, 1490, 161), fill=230, width=3)
 draw.line((110, 450, 1490, 450), fill=230, width=3)
-# Centre lines of the eleven steel punches used for this specimen. Units are
+# Centre lines of the steel punches used for this specimen. Units are
 # drawing units at the final image resolution. Curved bowls have eased corners;
 # the zero has one uninterrupted counter.
 dies = {

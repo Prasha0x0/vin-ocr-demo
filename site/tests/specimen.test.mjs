@@ -15,5 +15,8 @@ test('published specimen and raw engine response match the documented read', asy
   const answer=JSON.parse(raw);
   assert.equal(answer.text,invented);
   assert.equal(calculate(answer.text).matches,answer.checksum_ok);
-  assert.deepEqual(answer.items.find(item=>item.text===answer.text).box,answer.box);
+  const line=answer.items.find(item=>JSON.stringify(item.box)===JSON.stringify(answer.box));
+  assert.ok(line,'the selected quadrilateral must be present among the detections');
+  assert.equal(line.text,'O'+invented.slice(1));
+  assert.equal(answer.text[0],'0');
 });

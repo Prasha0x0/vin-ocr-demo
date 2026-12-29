@@ -4,6 +4,7 @@ import answer from '../data/answer.json';
 import config from '../../site.config.mjs';
 import '../styles/film.css';
 const { film } = config;
+const selectedLine = answer.items.find(item => JSON.stringify(item.box) === JSON.stringify(answer.box))!;
 const portraits = [...film.chapters,...film.openingStills].filter(c => existsSync('public/film/'+c.id+'-portrait.webp')).map(c=>c.id);
 const focus = (film as typeof film & { focus?: string }).focus ?? 'right';
 ---
@@ -21,6 +22,7 @@ const focus = (film as typeof film & { focus?: string }).focus ?? 'right';
       <div class="film-caption">
       {film.chapters.map((chapter,i)=><div class="film-cue" hidden={i!==0}>
         <h2>{chapter.title}</h2><p>{chapter.id === "proof" ? answer.status+" · "+answer.reason : chapter.detail}</p>
+        {chapter.id === "reading" && <p class="raw-reading">OCR · <code>{selectedLine.text}</code></p>}
       </div>)}
       <a class="hero-link" href="https://vin-ocr-demo.pages.dev/">Open the live reader</a>
       </div>
