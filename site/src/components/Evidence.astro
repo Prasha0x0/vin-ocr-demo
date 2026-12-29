@@ -1,0 +1,9 @@
+---
+import {benchmark as b,source} from '../data/evidence';
+---
+<div class="ledger">
+  <div><strong>{b.testExact}</strong><span>Frozen test · {b.test} photos</span></div>
+  <div><strong>{b.devExact}</strong><span>Development · {b.dev} photos</span></div>
+</div>
+<p>At {b.memory} MB, the reader matched the label on {b.testExact} of the frozen test photos. I tuned it on the development split, which makes the development score optimistic. One test answer ({b.wrong}) was confidently wrong.</p>
+<p class="source">Models drafted the labels and people have yet to verify them. The timings come from a local Lambda stand-in. This image has never run on real AWS. <a href={source}>Measurement tables and protocol</a></p>

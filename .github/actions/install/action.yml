@@ -1,0 +1,21 @@
+name: Install site dependencies
+description: Install pinned Node packages and the matching Chromium
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version-file: site/.node-version
+        cache-dependency-path: site/package-lock.json
+        cache: npm
+    - shell: bash
+      working-directory: site
+      run: npm ci
+    - shell: bash
+      working-directory: site
+      run: |
+        for attempt in 1 2 3; do
+          timeout --kill-after=10 180 npx playwright install --with-deps chromium && exit 0
+          sleep 10
+        done
+        exit 1

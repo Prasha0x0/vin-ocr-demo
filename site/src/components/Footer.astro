@@ -1,0 +1,4 @@
+---
+import config from '../../site.config.mjs';
+---
+<footer><span>{config.author}</span><nav aria-label="Elsewhere">{Object.entries(config.links).filter(([,url])=>url).map(([label,url])=><a href={url}>{label}</a>)}</nav></footer>

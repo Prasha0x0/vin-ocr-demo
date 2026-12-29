@@ -1,0 +1,27 @@
+---
+import config from '../../site.config.mjs';
+import '../styles/film.css';
+const {film} = config;
+---
+<section id="film" aria-labelledby="film-title" tabindex="0">
+<div class="film-screen">
+  <div class="film-art" aria-hidden="true">
+    <picture><source media="(max-width: 650px)" srcset="/film/tall.webp"/><img src="/film/wide.webp" width="1200" height="750" alt="" fetchpriority="high"/></picture>
+    <div class="film-stills"></div>
+  </div>
+  <div class="film-copy"><p class="eyebrow">Workshop film · Invented specimen</p><h1 id="film-title">Reading <br/>steel</h1>
+    {film.chapters.map((c,i)=><div class="film-cue" hidden={i!==0}><h2>{c.title}</h2><p>{c.detail}</p></div>)}
+    <a class="hero-link" href="https://vin-ocr-demo.pages.dev/">Open the live reader</a>
+  </div>
+</div>
+<div class="transport">
+  <button type="button" data-play aria-label="Pause film">Pause</button>
+  <div class="scrub"><label for="film-time">Film position</label>
+  <input type="range" id="film-time" min="0" max={film.duration} step=".01" value="0" aria-valuetext={'0 seconds, '+film.chapters[0].label}/>
+  <div class="marks" aria-hidden="true">{film.chapters.map(c=><span data-time={c.start}></span>)}</div></div>
+  <output for="film-time">{film.chapters[0].label}</output>
+  {config.pages.story && <a href="#story">Skip to the story</a>}
+</div>
+<details class="transcript"><summary>Read the film</summary>{film.chapters.map(c=><section><h2>{c.title}</h2><p>{c.detail} {c.reading}</p></section>)}</details>
+</section>
+<script>import '../scripts/film';</script>

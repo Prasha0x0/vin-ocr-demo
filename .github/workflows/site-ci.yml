@@ -1,0 +1,61 @@
+name: Static site
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      lighthouse:
+        description: Run Lighthouse on indexable pages
+        type: boolean
+        default: false
+defaults:
+  run:
+    working-directory: site
+permissions:
+  contents: read
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+  WRANGLER_SEND_METRICS: 'false'
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    outputs:
+      routes: ${{ steps.matrix.outputs.routes }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: matrix
+        run: node --input-type=module -e "import {routes} from './site.config.mjs'; console.log('routes='+JSON.stringify([...routes,'/404']))" >> "$GITHUB_OUTPUT"
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/install
+      - run: npm run verify
+  audit:
+    needs: pages
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        route: ${{ fromJSON(needs.pages.outputs.routes) }}
+        preset: [desktop, mobile]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/install
+      - run: npm run build
+      - env:
+          ROUTE: ${{ matrix.route }}
+          PRESET: ${{ matrix.preset }}
+          LIGHTHOUSE: ${{ inputs.lighthouse }}
+        run: |
+          npm run audit -- --route="$ROUTE" --preset="$PRESET"
+          if [ "$LIGHTHOUSE" = true ] && [ "$ROUTE" != /404 ]; then
+            npm run audit -- --route="$ROUTE" --preset="$PRESET" --only=lighthouse
+          fi
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports-${{ strategy.job-index }}
+          path: site/reports/
+

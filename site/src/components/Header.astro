@@ -1,0 +1,8 @@
+---
+import config,{routes} from '../../site.config.mjs';
+import chromeUrl from '../scripts/chrome.ts?worker&url';
+---
+<header class="mast"><a class="brand" href="/"><img src="/favicon.svg" width="28" height="28" alt=""/>{config.name}</a>
+<nav aria-label="Primary">{routes.slice(1).map(route=><a href={route} aria-current={Astro.url.pathname===route?'page':undefined}>{route.split('/')[1]}</a>)}</nav>
+<button hidden id="theme-toggle" type="button">Theme</button><button hidden id="still-toggle" aria-label="Pause motion" aria-pressed="false" type="button">Motion</button></header>
+<script is:inline src={chromeUrl} type="module"></script>

@@ -1,0 +1,10 @@
+name = "vin-ocr-prashansa-com-np"
+compatibility_date = "2026-12-10"
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "vin-ocr.prashansa.com.np", custom_domain = true }]
+
+[assets]
+directory = "./dist"
+not_found_handling = "404-page"
+html_handling = "auto-trailing-slash"

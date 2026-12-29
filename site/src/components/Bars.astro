@@ -1,0 +1,6 @@
+---
+interface Props { label:string; rows:{label:string;value:number}[] }
+const {label,rows}=Astro.props;
+const max=Math.max(1,...rows.map(r=>r.value));
+---
+<svg class="bars" role="img" aria-label={label+': '+rows.map(r=>r.label+' '+r.value).join(', ')} viewBox={'0 0 400 '+rows.length*38}>{rows.map((r,i)=><g transform={'translate(0 '+(i*38+8)+')'}><text y="16">{r.label}</text><rect x="100" width={230*r.value/max} height="18"/><text x="345" y="16">{r.value}</text></g>)}</svg>

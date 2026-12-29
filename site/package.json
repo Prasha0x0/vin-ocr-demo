@@ -1,0 +1,49 @@
+{
+  "name": "vin-ocr",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=26 <27"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "astro dev",
+    "check": "astro check",
+    "test": "node --test tests/*.test.mjs",
+    "build": "astro build && npm run fonts && node scripts/licenses.mjs && node scripts/build-id.mjs && npm run pdf && node scripts/build-headers.mjs",
+    "verify": "npm run setup -- --check && npm run check && npm test && npm run build && npm run check-links",
+    "pdf": "node scripts/render-pdf.mjs",
+    "fonts": "node scripts/subset-fonts.mjs",
+    "audit": "node scripts/audit.mjs",
+    "card": "node scripts/capture.mjs card",
+    "stills": "astro build && node scripts/capture.mjs stills",
+    "sheet": "node scripts/capture.mjs sheet && node scripts/shoot.mjs",
+    "check-links": "node scripts/check-links.mjs",
+    "preview": "wrangler dev --local",
+    "deploy": "node scripts/deploy.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "5.3.2",
+    "@fontsource-variable/newsreader": "5.3.1",
+    "astro": "7.5.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@fontsource/tiro-devanagari-hindi": "^6.0.1",
+    "@types/three": "0.187.0",
+    "chrome-launcher": "1.2.3",
+    "fontkit": "2.0.4",
+    "lighthouse": "13.9.0",
+    "parse5": "8.1.1",
+    "pdf-lib": "1.17.1",
+    "playwright": "1.66.0",
+    "sharp": "0.35.6",
+    "subset-font": "^2.10.0",
+    "typescript": "6.0.3",
+    "wrangler": "4.173.0"
+  }
+}

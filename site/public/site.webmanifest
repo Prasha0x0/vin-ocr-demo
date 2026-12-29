@@ -1,0 +1,15 @@
+{
+  "name": "Plate Reader",
+  "short_name": "Plate Reader",
+  "description": "Follow a stamped identifier from the metal through optical character recognition to its check digit.",
+  "start_url": "/",
+  "display": "browser",
+  "theme_color": "#f7f4eb",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

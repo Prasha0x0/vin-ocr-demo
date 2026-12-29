@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://vin-ocr.prashansa.com.np/sitemap.xml

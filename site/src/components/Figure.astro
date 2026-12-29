@@ -1,0 +1,5 @@
+---
+interface Props { number:string; label:string }
+const {number,label}=Astro.props;
+---
+<figure><slot/><figcaption><b>Fig. {number}</b> · {label}</figcaption></figure>
