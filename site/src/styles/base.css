@@ -14,3 +14,4 @@
 .cells[hidden]{display:none}
 .plate-photo{position:relative}.plate-photo img{display:block;width:100%;height:auto}.plate-photo svg{position:absolute;inset:0}.film-copy .film-cue p.proof-result{color:#bce7bc;font-size:.85rem;margin-top:.45rem}
 .reader pre{white-space:pre-wrap;overflow-wrap:anywhere}.table-wrap:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media screen{.pipeline{content-visibility:auto;contain-intrinsic-size:auto 1650px}}

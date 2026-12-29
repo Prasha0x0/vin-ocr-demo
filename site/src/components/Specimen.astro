@@ -1,9 +1,13 @@
 ---
 import answer from '../data/answer.json';
-import photo from '../data/plate.jpg?url';
+import {getImage} from 'astro:assets';
+import original from '../data/plate.jpg';
+const sizes = [480,960,1600];
+const images = await Promise.all(sizes.map(width=>getImage({src:original,width,format:'webp',quality:76})));
+const srcset = images.map((image,i)=>image.src+' '+sizes[i]+'w').join(', ');
 const {boxes=false}=Astro.props;
 ---
-<figure class="specimen"><div class="plate-photo"><img src={photo} width="1600" height="660" loading="lazy" decoding="async" alt="Brushed steel plate stamped with an invented VIN."/>
+<figure class="specimen"><div class="plate-photo"><img src={images[1].src} srcset={srcset} sizes="(max-width: 750px) 90vw, 760px" width="1600" height="660" loading="lazy" decoding="async" alt="Brushed steel plate stamped with an invented VIN."/>
 {boxes && <svg viewBox="0 0 1600 660" role="img" aria-label="Three saved detection outlines around the label, identifier and specimen note">
 {answer.items.map(item=><polygon points={item.box.map(p=>p.join(',')).join(' ')} fill="none" stroke="#164f61" stroke-width="5"/>)}
-</svg>}</div><figcaption>{boxes?'Detected lines on the engine input':'The engine input'} · Invented VIN <code>{answer.text}</code></figcaption></figure>
+</svg>}</div><figcaption>{boxes?'Detected lines on the engine input':'The engine input'} · Invented VIN <code>{answer.text}</code> · <a href={original.src}>Full engine input (JPEG)</a></figcaption></figure>
