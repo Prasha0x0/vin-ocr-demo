@@ -72,3 +72,11 @@
   .ledger strong,.abstract-results .ledger strong {font-size:clamp(2.1rem,9vw,3rem);}
   .ledger span {display:block;line-height:1.4;}
 }
+.comparison {margin:2rem 0;}
+.comparison figcaption {max-width:62ch;font-size:1rem;letter-spacing:0;margin-bottom:1.1rem;}
+.compare-measure {padding:.75rem 0;border-bottom:1px solid var(--line);}
+.compare-measure h3 {margin:0 0 .45rem;font-size:1rem;}
+.compare-row {display:grid;grid-template-columns:7.5em minmax(2rem,1fr) 6em;align-items:center;gap:.75rem;font-size:.87rem;}
+.compare-row b {text-align:right;font-variant-numeric:tabular-nums;}
+.compare-row svg {width:100%;height:9px;fill:var(--ink);}
+.compare-row:last-child svg {fill:var(--line);}

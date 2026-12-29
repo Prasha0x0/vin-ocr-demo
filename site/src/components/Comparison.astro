@@ -1,0 +1,22 @@
+---
+import {comparisons,source} from '../data/evidence';
+const [,reader,earlier] = comparisons;
+const measures = [
+  {column:3,label:'Median warm time',unit:' ms'},
+  {column:5,label:'Peak memory',unit:' MB'},
+  {column:6,label:'Estimated cost per 1,000 photos',unit:''}
+];
+const value = (text:string) => Number(text.replace(/[$,]/g,''));
+---
+<figure class="comparison">
+  <figcaption>At the same {reader[1]} MB setting, the Rust reader matched {reader[2]} of test labels. The earlier reader matched {earlier[2]}.</figcaption>
+  {measures.map(({column,label,unit})=>{
+    const max = Math.max(value(reader[column]),value(earlier[column]));
+    return <div class="compare-measure"><h3>{label}</h3>{[reader,earlier].map(row=>
+      <div class="compare-row"><span>{row[0]}</span><svg aria-hidden="true" viewBox="0 0 100 10" preserveAspectRatio="none">
+        <rect width={100*value(row[column])/max} height="10"/>
+      </svg><b>{row[column]}{unit}</b></div>
+    )}</div>
+  })}
+  <p class="source">The labels are model drafts awaiting human checks. Times and estimated costs come from a local Lambda stand-in. This image has never run on real AWS. <a href={source}>Comparison data</a></p>
+</figure>

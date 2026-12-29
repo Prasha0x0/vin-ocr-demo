@@ -302,4 +302,4 @@ and their sources: [extract/vin/REQUIREMENTS.md](extract/vin/REQUIREMENTS.md).
   and [Tesseract](https://github.com/tesseract-ocr/tesseract) (all Apache-2.0). Stand-in:
   [fakecloud](https://github.com/faiscadev/fakecloud).
 - **Photos:** Wikimedia Commons and two Roboflow Universe datasets, one licence for each photo in
-  [data/web_photo_credits.csv](data/web_photo_credits.csv). The older demo image in `assets/demo.jpg` credits Hullian111 (CC BY-SA 4.0).
+  [data/web_photo_credits.csv](data/web_photo_credits.csv). The older demo image in `assets/demo.jpg` uses [Hullian111’s chassis plate photograph](https://commons.wikimedia.org/wiki/File:Volvo_BZL_Demonstrator_BV72_KPF_Body_and_Chassis_VIN.jpg) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
