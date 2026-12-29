@@ -4,7 +4,7 @@ import answer from '../data/answer.json';
 import config from '../../site.config.mjs';
 import '../styles/film.css';
 const { film } = config;
-const portraits = film.chapters.filter(c => existsSync('public/film/'+c.id+'-portrait.webp')).map(c=>c.id);
+const portraits = [...film.chapters,...film.openingStills].filter(c => existsSync('public/film/'+c.id+'-portrait.webp')).map(c=>c.id);
 const focus = (film as typeof film & { focus?: string }).focus ?? 'right';
 ---
 <section id="film" aria-labelledby="film-title" tabindex="0" data-focus={focus}>

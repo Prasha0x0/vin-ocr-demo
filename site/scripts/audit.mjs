@@ -90,7 +90,7 @@ if(parts.includes('lighthouse')){
           const chapter=config.film.chapters.at(-1);
           await page.evaluate(t=>window.__film.seek(t),chapter.start);
           assert.match(await input.getAttribute('aria-valuetext'),new RegExp(chapter.label.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
-          const img=page.locator('.film-stills img').nth(config.film.chapters.length-1);
+          const img=page.locator('.film-stills img[src="/film/'+chapter.id+'.webp"]');
           assert.ok(await img.evaluate(async i=>{await i.decode();return i.naturalWidth>0}));
           await page.goto(origin+'/?film=1');await page.waitForFunction(()=>window.__film);
           assert.equal(await page.locator('#film').getAttribute('data-tier'),'scene');
@@ -116,8 +116,26 @@ if(parts.includes('lighthouse')){
                 return type.startsWith('webgl')?null:original.call(this,type,...args);
               };
             });
-            const p=await gpuFree.newPage();await p.goto(origin+'/?film=20');
+            const p=await gpuFree.newPage();
+            await p.goto(origin+'/?film=6');
             await p.waitForFunction(()=>document.querySelector('#film').dataset.tier==='stills');
+            await p.evaluate(()=>window.__film.seek(6));
+            const previous=p.locator('.film-stills img[src="/film/finding.webp"]');
+            assert.equal(await previous.evaluate(img=>img.style.opacity),'1');
+            let release, requested;
+            const gate=new Promise(resolve=>{release=resolve});
+            const waiting=new Promise(resolve=>{requested=resolve});
+            await p.route('**/film/proof*.webp',async route=>{
+              requested();await gate;await route.continue();
+            });
+            const seek=p.evaluate(()=>window.__film.seek(20));
+            try {
+              await waiting;
+              assert.equal(await previous.evaluate(img=>img.style.opacity),'1');
+            } finally { release() }
+            await seek;
+            const visible=p.locator('.film-stills img[src="/film/proof.webp"]');
+            assert.equal(await visible.evaluate(img=>img.style.opacity),'1');
             assert.match(await p.locator('#film-time').getAttribute('aria-valuetext'),/Proof/);
           }finally{await gpuFree.close()}
         }

@@ -31,7 +31,7 @@ export function createScene(canvas:HTMLCanvasElement,{face,normal}:Awaited<Retur
   const shell = new THREE.Mesh(new RoundedBoxGeometry(8.06,3.36,.14,3,.06),alloy);
   assembly.add(shell);
   const surface = new THREE.MeshStandardMaterial({map:face,normalMap:normal,roughness:.41,metalness:.74});
-  surface.normalScale.set(.87,.87);
+  surface.normalScale.set(1.18,1.18);
   const plate = new THREE.Mesh(new THREE.PlaneGeometry(8,3.3),surface);
   plate.position.z=.073; assembly.add(plate);
   // A cast backing shows just below the rolled lip.
@@ -48,6 +48,9 @@ export function createScene(canvas:HTMLCanvasElement,{face,normal}:Awaited<Retur
   const lamp = new THREE.DirectionalLight(0xffeccd,2.8);
   const rim = new THREE.DirectionalLight(0xe1efff,1.3);
   rim.position.set(0,-5,2); scene.add(lamp,rim);
+  // A small moving source puts a travelling, grazing reflection on the raised edges.
+  const grazing = new THREE.PointLight(0xffe1b6,32,16,2);
+  scene.add(grazing);
   const proof=calculate(answer.text)!;
   const textures:THREE.Texture[]=[face,normal];
   const glyphs = [...answer.text].map((_,i)=>{
@@ -136,13 +139,17 @@ export function createScene(canvas:HTMLCanvasElement,{face,normal}:Awaited<Retur
   return {
     seek(seconds:number){
       const beat=moment(seconds);
-      assembly.rotation.set(.15*(1-beat.camera)-.045,-.23*(1-beat.camera),-.068*(1-beat.camera));
+      assembly.rotation.set(.15*(1-beat.camera)-.045+.15*beat.close,
+        -.23*(1-beat.camera)-.14*beat.close,-.068*(1-beat.camera)-.036*beat.close);
       const standalone=canvas.parentElement?.dataset.standalone==='true';
       const distance=Math.max(standalone?9.5:13.9,(standalone?18.6:16.6)/aspect)*(1+beat.camera*.035);
-      camera.position.set(0,0,distance);
+      camera.position.set(-.95*beat.close,0,distance/(1+(standalone?.17:.52)*beat.close));
       assembly.position.y=(aspect<.9 && !standalone ? .10*distance*Math.tan(16*Math.PI/180) : 0)-beat.camera*.28;
       lamp.position.set(-6+10*beat.sweep,4,1+3*beat.light);
-      lamp.intensity=.18+2.65*beat.light;rim.intensity=.32+.88*beat.light;
+      grazing.position.set(-4.5+9.8*beat.lampTravel,1.05,1.3);
+      grazing.intensity=(18+42*Math.sin(Math.PI*beat.lampTravel))*(1-beat.camera);
+      lamp.intensity=.14+2.25*beat.light;rim.intensity=.34+.88*beat.light;
+      scene.environmentRotation.y=-.24+.6*beat.lampTravel;
       scene.environmentIntensity=.16+.58*beat.light;
       for(const outline of outlines){
         outline.visible=beat.boxes>.001;outline.position.z=.082+.31*beat.boxes;outline.material.opacity=beat.boxes;

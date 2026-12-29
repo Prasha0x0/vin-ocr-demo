@@ -8,6 +8,9 @@ export function moment(seconds:number,index=0) {
   const delay = index*.035;
   const back = 1-ease(t,22.2+delay,24.7+delay);
   return {
+    // Return along the same camera track so the last frame meets the first.
+    close: 1-ease(t,.7,4.7)+ease(t,23,26),
+    lampTravel: ease(t,.15,4.8)*(1-ease(t,23,26)),
     light: ease(t,0,3.5)*(1-ease(t,23.8,26)),
     boxes: ease(t,4.4,5.7)*(1-ease(t,9,10)),
     lift: ease(t,8+delay,11+delay)*back,

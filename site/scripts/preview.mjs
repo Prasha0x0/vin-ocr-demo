@@ -67,10 +67,14 @@ export async function withPreview(work) {
     while (Date.now() < deadline) {
       if (failure) throw failure;
       if (child.exitCode !== null || child.signalCode) throw Error(`Wrangler stopped.\n${log}`);
-      const ready = await fetch(origin + '/', { signal: AbortSignal.timeout(2500) })
-        .then(async response => response.ok && (await response.text()).includes('<main'))
-        .catch(() => false);
-      if (ready) return await work(origin);
+      let served = false;
+      try {
+        const res = await fetch(origin + '/', { signal: AbortSignal.timeout(2500) });
+        served = res.ok && (await res.text()).includes('<main');
+      } catch {
+        // Wrangler may accept the connection before it can finish serving the page.
+      }
+      if (served) return await work(origin);
       await delay(200);
     }
     throw Error(`Wrangler did not serve dist.\n${log}`);

@@ -20,6 +20,8 @@ const range = root.querySelector<HTMLInputElement>('input')!;
 const label = root.querySelector('output')!;
 const cues = [...root.querySelectorAll<HTMLElement>('.film-cue')];
 const { duration, chapters } = config.film;
+const frames = [chapters[0], ...config.film.openingStills, ...chapters.slice(1)];
+const frameIndex = (seconds:number) => frames.findLastIndex(frame=>seconds>=frame.start);
 const parameter = new URLSearchParams(location.search).get('film');
 const capture = parameter !== null && parameter.trim() !== '' && Number.isFinite(Number(parameter));
 const wrap = (t: number) => ((t % duration) + duration) % duration;
@@ -60,6 +62,33 @@ const active = () => ready && visible && !left && !document.hidden;
 const playing = () => !paused && !held && !globalPause;
 let current = -1;
 let dataPromise: Promise<unknown> | undefined;
+const stillImages = new Map<number, HTMLImageElement>();
+const stillLoads = new Map<number, Promise<void>>();
+const portraits = stills.dataset.portraits?.split(' ');
+let lastStill = -1;
+function loadStill(i: number) {
+  const pending = stillLoads.get(i);
+  if (pending) return pending;
+  const { id } = frames[i];
+  const picture = document.createElement('picture');
+  if (portraits?.includes(id)) {
+    const source = document.createElement('source');
+    source.media = phone.media;
+    source.srcset = '/film/' + id + '-portrait.webp';
+    picture.append(source);
+  }
+  const img = new Image();
+  img.alt = '';
+  picture.append(img);
+  stills.append(picture);
+  img.src = '/film/' + id + '.webp';
+  const loaded = img.decode().then(() => {
+    stillImages.set(i, img);
+    updateCopy();
+  }, () => picture.remove());
+  stillLoads.set(i, loaded);
+  return loaded;
+}
 function updateCopy() {
   const i = chapters.findLastIndex((c) => time >= c.start);
   if (current !== i) {
@@ -67,22 +96,31 @@ function updateCopy() {
     cues.forEach((cue, j) => (cue.hidden = j !== i));
     label.textContent = chapters[i].label;
   }
-  if (stills.childElementCount) {
-    const next = (i + 1) % chapters.length;
-    const end = next === 0 ? duration : chapters[next].start;
-    const fade = Math.min(0.35, (end - chapters[i].start) / 2);
-    const blend = reduced.matches ? 0 : Math.max(0, 1 - (end - time) / fade);
+  if (fallback) {
+    const frame = frameIndex(time);
+    void loadStill(frame);
+    const next = (frame + 1) % frames.length;
+    const end = next === 0 ? duration : frames[next].start;
+    const fade = Math.min(0.35, (end - frames[frame].start) / 2);
+    const loaded = stillImages.has(frame);
+    if (loaded) {
+      lastStill = frame;
+      if (end - time <= 1) void loadStill(next);
+    }
+    const blend = loaded && stillImages.has(next) && !reduced.matches
+      ? Math.max(0, 1 - (end - time) / fade)
+      : 0;
     const posterTime = phone.matches ? config.film.poster.tall : config.film.poster.wide;
-    for (const [j, img] of Array.from(stills.querySelectorAll('img')).entries()) {
+    for (const [j, img] of stillImages) {
       const poster = j === 0 && posterTime === config.film.stills.plate;
       let opacity = 0;
       if (!poster) {
-        if (j === i) opacity = next === 0 && posterTime === 0 ? 1 - blend : 1;
+        if (j === lastStill) opacity = next === 0 && posterTime === config.film.stills.plate ? 1 - blend : 1;
         else if (j === next) opacity = blend;
       }
       const level = String(Math.round(opacity * 1000) / 1000);
       if (img.style.opacity !== level) img.style.opacity = level;
-      img.style.zIndex = j === next ? '2' : '1';
+      img.style.zIndex = j === next && j !== lastStill ? '2' : '1';
     }
   }
   range.value = String(time);
@@ -107,21 +145,6 @@ function release() {
 }
 function useStills() {
   fallback = true;
-  if (!stills.childElementCount)
-    for (const chapter of chapters) {
-      const img = new Image();
-      img.alt = '';
-      img.src = '/film/' + chapter.id + '.webp';
-      const picture = document.createElement('picture');
-      if (stills.dataset.portraits?.split(' ').includes(chapter.id)) {
-        const source = document.createElement('source');
-        source.media = phone.media;
-        source.srcset = '/film/' + chapter.id + '-portrait.webp';
-        picture.append(source);
-      }
-      picture.append(img);
-      stills.append(picture);
-    }
   release();
   root.dataset.tier = 'stills';
   updateCopy();
@@ -242,12 +265,7 @@ function sync() {
         time = wrap(seconds);
         sync();
         draw();
-        if (fallback)
-          await Promise.all(
-            Array.from(stills.querySelectorAll('img'))
-              .filter((img) => Number(img.style.opacity) > 0)
-              .map((img) => img.decode()),
-          );
+        if (fallback) await loadStill(frameIndex(time));
         await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
       },
     };

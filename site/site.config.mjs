@@ -20,8 +20,9 @@ const config = {
     ['proof',17.5,'Proof','Seat the check digit','256 divided by 11 leaves 3.','The ninth character matches. The engine returned ok because it found 17 characters after a VIN label and a valid check digit.'],
     ['return',22,'Return','Back to the bench','The pieces settle into their original impressions.','The light leaves the face of the plate.']
   ].map(([id,start,label,title,detail,reading])=>({id:String(id),start:Number(start),label:String(label),title:String(title),detail:String(detail),reading:String(reading)})),
-  stills:{plate:2.6,finding:6.2,reading:11.4,rules:14.8,proof:20,return:24.6},
-  poster:{wide:2.6,tall:2.6,og:3,card:3},loop:{start:1,length:7}}
+  openingStills:[{id:"rake",start:1.5},{id:"wide-plate",start:3.4}],
+  stills:{plate:1.05,rake:2.45,"wide-plate":4.15,finding:6.2,reading:11.4,rules:14.8,proof:20,return:24.6},
+  poster:{wide:1.05,tall:1.05,og:3,card:3},loop:{start:1,length:7}}
 };
 export const routes=['/','/lab/','/paper/','/about/'];
 export default config;
