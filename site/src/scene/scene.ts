@@ -15,7 +15,7 @@ export async function loadData(){
 }
 export function createScene(canvas:HTMLCanvasElement,{face,normal}:Awaited<ReturnType<typeof loadData>>) {
   const renderer = new THREE.WebGLRenderer({canvas,antialias:true});
-  renderer.setClearColor(0x171e20);
+  renderer.setClearColor(0x12191b);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(32,1,.1,80);
@@ -32,6 +32,22 @@ export function createScene(canvas:HTMLCanvasElement,{face,normal}:Awaited<Retur
   assembly.add(shell);
   const surface = new THREE.MeshStandardMaterial({map:face,normalMap:normal,roughness:.41,metalness:.74});
   surface.normalScale.set(1.18,1.18);
+  // The narrow aperture of the moving work light limits the light spilling
+  // onto the face. Later stages open the fill to reveal the entire plate.
+  const slit = {value:-.28};
+  const fill = {value:0};
+  surface.onBeforeCompile = shader => {
+    shader.uniforms.stampSlit = slit;
+    shader.uniforms.stampFill = fill;
+    shader.fragmentShader = 'uniform float stampSlit;\nuniform float stampFill;\n' + shader.fragmentShader;
+    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+      float beamDistance = vMapUv.x + .095*(vMapUv.y-.50) - stampSlit;
+      float beam = exp(-beamDistance*beamDistance/.009);
+      float penumbra = exp(-beamDistance*beamDistance/.037);
+      outgoingLight *= mix(.0015 + 1.24*beam + .045*penumbra, 1., stampFill);
+      #include <opaque_fragment>
+    `);
+  };
   const plate = new THREE.Mesh(new THREE.PlaneGeometry(8,3.3),surface);
   plate.position.z=.073; assembly.add(plate);
   // A cast backing shows just below the rolled lip.
@@ -100,32 +116,6 @@ export function createScene(canvas:HTMLCanvasElement,{face,normal}:Awaited<Retur
   result.position.set(0,.65,1);
   const checkLamp=new THREE.Mesh(new THREE.BoxGeometry(.39,.048,.07),new THREE.MeshBasicMaterial({color:0xb9efa6}));
   assembly.add(checkLamp);
-  // Machine oil and fine scoring break up the dark bench behind the specimen.
-  const benchCanvas=document.createElement('canvas');
-  benchCanvas.width=1024;benchCanvas.height=768;
-  const bench=benchCanvas.getContext('2d')!;
-  let seed=253;
-  const random=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296};
-  const pixels=bench.createImageData(1024,768);
-  for(let y=0;y<768;y++) for(let x=0;x<1024;x++){
-    const index=(y*1024+x)*4;
-    const grain=random()*6+2*Math.sin(y*.14)+1.5*Math.cos(.011*x+.009*y);
-    pixels.data.set([36+grain,45+grain,46+grain,255],index);
-  }
-  bench.putImageData(pixels,0,0);
-  for(let i=0;i<160;i++){
-    const x=random()*1024,y=random()*768,length=6+random()*95;
-    bench.strokeStyle=i%3?'rgba(0,0,0,.13)':'rgba(183,188,171,.10)';
-    bench.lineWidth=.45+random()*.8;bench.beginPath();bench.moveTo(x,y);
-    bench.lineTo(x+length,y+length*(random()-.5)*.48);bench.stroke();
-  }
-  const bedTexture=new THREE.CanvasTexture(benchCanvas);
-  bedTexture.colorSpace=THREE.SRGBColorSpace;
-  bedTexture.wrapS=bedTexture.wrapT=THREE.RepeatWrapping;
-  bedTexture.repeat.set(8,8);textures.push(bedTexture);
-  const bed=new THREE.Mesh(new THREE.PlaneGeometry(96,72),
-    new THREE.MeshBasicMaterial({map:bedTexture,color:0xbec6c0}));
-  bed.position.z=-2.3;scene.add(bed);
   // Soft contact shadow between the plate's backing and the work surface.
   const shadowCanvas=document.createElement('canvas');shadowCanvas.width=512;shadowCanvas.height=256;
   const shadowContext=shadowCanvas.getContext('2d')!;
@@ -143,14 +133,17 @@ export function createScene(canvas:HTMLCanvasElement,{face,normal}:Awaited<Retur
         -.23*(1-beat.camera)-.14*beat.close,-.068*(1-beat.camera)-.036*beat.close);
       const standalone=canvas.parentElement?.dataset.standalone==='true';
       const distance=Math.max(standalone?9.5:13.9,(standalone?18.6:16.6)/aspect)*(1+beat.camera*.035);
-      camera.position.set(-.95*beat.close,0,distance/(1+(standalone?.17:.52)*beat.close));
+      camera.position.set(-.55*beat.close,0,distance/(1+(standalone?.07:.32)*beat.close));
       assembly.position.y=(aspect<.9 && !standalone ? .10*distance*Math.tan(16*Math.PI/180) : 0)-beat.camera*.28;
       lamp.position.set(-6+10*beat.sweep,4,1+3*beat.light);
-      grazing.position.set(-4.5+9.8*beat.lampTravel,1.05,1.3);
+      slit.value=-.29+1.67*beat.lampTravel;
+      fill.value=beat.fill;
+      alloy.color.setScalar(.075+.61*Math.max(beat.fill,.38*Math.sin(Math.PI*beat.lampTravel)));
+      grazing.position.set(-6.25+13.36*beat.lampTravel,1.05,1.3);
       grazing.intensity=(18+42*Math.sin(Math.PI*beat.lampTravel))*(1-beat.camera);
       lamp.intensity=.14+2.25*beat.light;rim.intensity=.34+.88*beat.light;
       scene.environmentRotation.y=-.24+.6*beat.lampTravel;
-      scene.environmentIntensity=.16+.58*beat.light;
+      scene.environmentIntensity=.19+.52*beat.light;
       for(const outline of outlines){
         outline.visible=beat.boxes>.001;outline.position.z=.082+.31*beat.boxes;outline.material.opacity=beat.boxes;
       }

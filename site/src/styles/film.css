@@ -358,3 +358,12 @@ body:has(#film) footer {
 @media (max-height:550px) and (orientation:landscape) {
   .mast[data-film-header] {min-height:52px;padding-block:3px;}
 }
+
+@media (min-width:651px) {
+  .film-screen::before {
+    background:
+      radial-gradient(ellipse 58% 33% at 13% 14%, #101719 12%, #101719e8 43%, #10171970 68%, transparent 94%),
+      linear-gradient(to bottom, #11191dd9, transparent 26%, transparent 68%, #10171bed);
+  }
+}
+.hero-link {background:#172023e8;color:#fff7df;}

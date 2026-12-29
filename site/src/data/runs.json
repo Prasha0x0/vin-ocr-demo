@@ -1,0 +1,20 @@
+{
+  "image": "ghcr.io/prasha0x0/vin-ocr-demo/lambda:7cfa5350",
+  "command": "bash site/src/data/read.sh",
+  "shown_attempt": 2,
+  "runs": [
+    {
+      "attempt": 1,
+      "plate": "Typeset specimen",
+      "revision": "0ddf4c57c42ade5250fea90ca88d1ffc8f064085",
+      "input_sha256": "6cd26a2a0cf7882cb55ce50089790b7e3ccc60caaff4b48a31ae27dfcea938ae",
+      "response_sha256": "8a10d162cef6ec85dab6ba309223921e98310f82dfbba8b06f0e71629a86b44b"
+    },
+    {
+      "attempt": 2,
+      "plate": "Original steel punch shapes",
+      "input_sha256": "e9ab204f90f3a3e32fe7695ec9042939b58186aef3f37f9de49c0c9730e26bac",
+      "response_sha256": "510cdaf6aca07a6cc04c91395c42bab43cef48de8908289a26b46f7d340c5649"
+    }
+  ]
+}

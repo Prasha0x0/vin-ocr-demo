@@ -24,7 +24,7 @@ await withBrowser(async(origin,browser)=>{
   async function size(width,height){await page.setViewportSize({width,height});await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))}
   async function frame(t){
     await page.evaluate(async t=>{await window.__film.seek(t);if(document.querySelector('#film').dataset.tier!=='scene')throw Error('Capture requires the real scene')},t);
-    return page.locator('.film-art canvas').screenshot({timeout:10000});
+    return art.screenshot({timeout:20000});
   }
   if(mode==='stills'){
     await mkdir(join(dir,'film'),{recursive:true});
@@ -41,9 +41,11 @@ await withBrowser(async(origin,browser)=>{
     await save(film.poster.wide,1440,900,'film/wide.webp');await save(film.poster.tall,480,960,'film/tall.webp');
     await save(film.poster.og,1200,630,'og.png');
   }else if(mode==='sheet'){
+    await size(1600,1000);
+    await sharp(await frame(3.8)).jpeg({quality:90}).toFile(join(dir,'style-2.jpg'));
     await size(480,300);
     const tiles=[];
-    const moments=[0,1,2.5,4.25,6,8.7,11.5,14,17.5,20,23,25.7];
+    const moments=[0,1.25,2.45,4.4,6,9.5,11.5,14,17.5,20,23,25.7];
     for(const [i,t] of moments.entries())tiles.push({input:await sharp(await frame(t)).resize(240,150).png().toBuffer(),left:i%4*240,top:Math.floor(i/4)*150});
     await sharp({create:{width:960,height:450,channels:3,background:'#172420'}}).composite(tiles).png().toFile(join(dir,'film-sheet.png'));
   }else{
