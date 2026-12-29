@@ -62,6 +62,13 @@ if(parts.includes('lighthouse')){
           });
           assert.deepEqual(geometry,{fills:true,fits:true},width+' × '+height);
         }
+        if(route==='/' || route==='/paper/'){
+          const paired=await page.locator('.ledger').evaluate(ledger=>{
+            const [test,dev]=[...ledger.children].map(node=>node.getBoundingClientRect());
+            return Math.abs(test.top-dev.top)<1 && test.left<dev.left;
+          });
+          assert.ok(paired,'Frozen test and development figures must stay together at '+width);
+        }
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),route+' overflows at '+width);
       }
       if(parts.includes('scripts')){
