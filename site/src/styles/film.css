@@ -367,3 +367,23 @@ body:has(#film) footer {
   }
 }
 .hero-link {background:#172023e8;color:#fff7df;}
+
+/* Keep the working area clear once the light has introduced the plate. */
+#film[data-chapter]:not([data-chapter=plate]) .film-heading .eyebrow{display:none}
+#film[data-chapter]:not([data-chapter=plate]) .film-heading h1{font-size:clamp(20px,2.3vw,32px);letter-spacing:-.025em}
+#film[data-chapter]:not([data-chapter=plate]) .film-screen::before{background:linear-gradient(to bottom,#101719a8,transparent 17%,transparent 76%,#101719e0)}
+.proof-plate{position:absolute;z-index:2;top:22%;left:50%;transform:translateX(-50%);width:min(82%,900px);text-align:center;color:#eee9dc;background:#172023;border-block:3px double #899590;padding:clamp(10px,1.6vw,24px);box-sizing:border-box}
+.proof-plate[hidden],#film[data-tier=stills] .proof-plate{display:none}
+.proof-row{display:grid;grid-template-columns:repeat(17,minmax(0,1fr));font-family:monospace}
+.proof-row span{border-left:1px solid #626a66}
+.proof-row b,.proof-row small{display:block}
+.proof-row b{font-size:clamp(16px,2.6vw,40px);line-height:1.25;color:#fff7e6}
+.proof-row small{font-size:clamp(10px,1.25vw,19px);color:#c9cdc5;line-height:1.35}
+.proof-row .ninth{background:#35443b;border:1px solid #afcbb1}
+.proof-key{font-size:clamp(11px,1.1vw,15px);margin-top:.45em}
+.proof-sum{font:450 clamp(28px,3.7vw,54px)/1.2 var(--display);margin:.18em 0}
+.proof-pair{display:flex;justify-content:center;align-items:center;gap:clamp(9px,2vw,32px);font-size:clamp(12px,1.2vw,20px)}
+.proof-pair strong{display:inline-block;padding:0 .18em;font:700 clamp(26px,3.3vw,48px)/1.1 monospace;border:1px solid #b1b6a7;vertical-align:middle}
+.proof-pair .seated{visibility:hidden;color:#bce6b9}.proof-plate[data-seated] .seated{visibility:visible}
+@media(max-width:650px){.proof-plate{width:96%;top:22%;padding:10px 4px}.proof-row span{border-left-color:#424b47}.proof-row b{font-size:clamp(16px,5.1vw,24px)}.proof-pair{gap:8px}}
+@media(max-height:520px) and (orientation:landscape){.proof-plate{left:55%;top:19%;width:65%;padding:4px}.proof-row b{font-size:16px}.proof-row small{font-size:10px}.proof-sum{font-size:24px;margin:0}.proof-pair strong{font-size:22px}.proof-key{margin:0}}

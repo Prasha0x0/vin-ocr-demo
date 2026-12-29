@@ -4,7 +4,6 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import plateUrl from '../data/plate.jpg?url';
 import normalUrl from '../data/relief.webp?url';
 import answer from '../data/answer.json';
-import { calculate } from '../data/specimen';
 import { moment } from './timeline';
 
 const loader = new THREE.TextureLoader();
@@ -44,7 +43,7 @@ export function createScene(canvas:HTMLCanvasElement,{face,normal}:Awaited<Retur
       float beamDistance = vMapUv.x + .095*(vMapUv.y-.50) - stampSlit;
       float beam = exp(-beamDistance*beamDistance/.009);
       float penumbra = exp(-beamDistance*beamDistance/.037);
-      outgoingLight *= mix(.0015 + 1.24*beam + .045*penumbra, 1., stampFill);
+      outgoingLight *= mix(.052 + 1.24*beam + .045*penumbra, 1., stampFill);
       #include <opaque_fragment>
     `);
   };
@@ -67,7 +66,9 @@ export function createScene(canvas:HTMLCanvasElement,{face,normal}:Awaited<Retur
   // A small moving source puts a travelling, grazing reflection on the raised edges.
   const grazing = new THREE.PointLight(0xffe1b6,32,16,2);
   scene.add(grazing);
-  const proof=calculate(answer.text)!;
+  const proofPanel=canvas.closest('.film-art')?.querySelector<HTMLElement>('.proof-plate');
+  // The factory runs before the canvas is mounted. Resolve its sibling on first draw.
+  let panel=proofPanel;
   const textures:THREE.Texture[]=[face,normal];
   const glyphs = [...answer.text].map((_,i)=>{
     const x=143+i*82;
@@ -105,15 +106,6 @@ export function createScene(canvas:HTMLCanvasElement,{face,normal}:Awaited<Retur
     const tag=label(name,name.length*.095,.20);
     tag.position.set((spread(a)+spread(b))/2,2.4,1);return tag;
   });
-  const arithmetic=proof.cells.map(({value,weight,product},i)=>{
-    const text=label(value+'×'+weight, .34,.18);
-    text.position.set(spread(i),1.54,1.05);
-    const term=label(String(product),.12*String(product).length,.21);
-    term.position.set(spread(i),1.30,1.05);
-    return [text,term];
-  }).flat();
-  const result=label(proof.sum+' ÷ 11 = 23  R '+proof.remainder+'   /   '+answer.status.toUpperCase(),5,.42,'#bcf5bc');
-  result.position.set(0,.65,1);
   const checkLamp=new THREE.Mesh(new THREE.BoxGeometry(.39,.048,.07),new THREE.MeshBasicMaterial({color:0xb9efa6}));
   assembly.add(checkLamp);
   // Soft contact shadow between the plate's backing and the work surface.
@@ -125,20 +117,29 @@ export function createScene(canvas:HTMLCanvasElement,{face,normal}:Awaited<Retur
   const shadow=new THREE.Mesh(new THREE.PlaneGeometry(9.5,4.6),
     new THREE.MeshBasicMaterial({map:shadowTexture,transparent:true,opacity:.83,depthWrite:false}));
   assembly.add(shadow);shadow.position.set(.12,-.13,-.42);
+  const benchLip=new THREE.Mesh(new THREE.BoxGeometry(36,.075,.36),new THREE.MeshStandardMaterial({color:0x343735,metalness:.42,roughness:.8}));
+  benchLip.position.set(0,-2.08,-.68);benchLip.rotation.z=-.027;scene.add(benchLip);
   let aspect=1;
   return {
     seek(seconds:number){
       const beat=moment(seconds);
+      panel??=canvas.parentElement?.querySelector<HTMLElement>('.proof-plate');
+      if(panel){
+        panel.hidden=beat.proof===0;
+        panel.style.opacity=String(beat.proof);
+        panel.toggleAttribute('data-seated',beat.lock>=.999);
+      }
       assembly.rotation.set(.15*(1-beat.camera)-.045+.15*beat.close,
         -.23*(1-beat.camera)-.14*beat.close,-.068*(1-beat.camera)-.036*beat.close);
       const standalone=canvas.parentElement?.dataset.standalone==='true';
       const distance=Math.max(standalone?9.5:13.9,(standalone?18.6:16.6)/aspect)*(1+beat.camera*.035);
       camera.position.set(-.55*beat.close,0,distance/(1+(standalone?.07:.32)*beat.close));
-      assembly.position.y=(aspect<.9 && !standalone ? .10*distance*Math.tan(16*Math.PI/180) : 0)-beat.camera*.28;
+      assembly.position.y=(aspect<.9 && !standalone ? .10*distance*Math.tan(16*Math.PI/180) : 0)-beat.camera*.40 - distance*Math.tan(16*Math.PI/180)*.24*beat.proof;
+      assembly.scale.setScalar(1-.56*beat.proof);
       lamp.position.set(-6+10*beat.sweep,4,1+3*beat.light);
       slit.value=-.29+1.67*beat.lampTravel;
       fill.value=beat.fill;
-      alloy.color.setScalar(.075+.61*Math.max(beat.fill,.38*Math.sin(Math.PI*beat.lampTravel)));
+      alloy.color.setScalar(.18+.61*Math.max(beat.fill,.38*Math.sin(Math.PI*beat.lampTravel)));
       grazing.position.set(-6.25+13.36*beat.lampTravel,1.05,1.3);
       grazing.intensity=(18+42*Math.sin(Math.PI*beat.lampTravel))*(1-beat.camera);
       lamp.intensity=.14+2.25*beat.light;rim.intensity=.34+.88*beat.light;
@@ -156,9 +157,8 @@ export function createScene(canvas:HTMLCanvasElement,{face,normal}:Awaited<Retur
         tile.rotation.x=-.42*Math.sin(Math.PI*lift);
       });
       for(const tag of tags){tag.visible=beat.groups>.02;tag.material.opacity=beat.groups}
-      for(const term of arithmetic){term.visible=beat.proof>.02;term.material.opacity=beat.proof}
-      result.visible=beat.lock>.94;
-      checkLamp.visible=result.visible;checkLamp.position.copy(glyphs[8].position);checkLamp.position.y-=.34;
+      
+      checkLamp.visible=beat.proof>.95 && beat.lock>.99;checkLamp.position.copy(glyphs[8].position);checkLamp.position.y-=.34;
       renderer.render(scene,camera);
     },
     resize(w:number,h:number){

@@ -94,6 +94,7 @@ function updateCopy() {
   const i = chapters.findLastIndex((c) => time >= c.start);
   if (current !== i) {
     current = i;
+    root.dataset.chapter=chapters[i].id;
     cues.forEach((cue, j) => (cue.hidden = j !== i));
     label.textContent = chapters[i].label;
   }

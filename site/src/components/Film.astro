@@ -3,6 +3,8 @@ import {existsSync} from 'node:fs';
 import answer from '../data/answer.json';
 import config from '../../site.config.mjs';
 import '../styles/film.css';
+import {calculate} from '../data/specimen';
+const proof=calculate(answer.text)!;
 const { film } = config;
 const selectedLine = answer.items.find(item => JSON.stringify(item.box) === JSON.stringify(answer.box))!;
 const portraits = [...film.chapters,...film.openingStills].filter(c => existsSync('public/film/'+c.id+'-portrait.webp')).map(c=>c.id);
@@ -15,6 +17,12 @@ const focus = (film as typeof film & { focus?: string }).focus ?? 'right';
         <source media="(max-width: 650px) and (orientation:portrait)" srcset="/film/tall.webp"/>
         <img src="/film/wide.webp" width="1440" height="900" alt="" fetchpriority="high"/>
       </picture>
+      <div class="proof-plate" hidden>
+        <div class="proof-row">{proof.cells.map((cell,i)=><span class:list={[i===8 && 'ninth']}><b>{cell.letter}</b><small>{cell.weight}</small><small>{cell.product}</small></span>)}</div>
+        <div class="proof-key">Character · weight · product</div>
+        <div class="proof-sum">{proof.sum} = {Math.floor(proof.sum/11)} × 11 + <b>{proof.remainder}</b></div>
+        <div class="proof-pair"><span>Expected <strong>{proof.digit}</strong></span><span>Stamped <strong>{answer.text[8]}</strong></span><b class="seated">✓ Match</b></div>
+      </div>
       <div class="film-stills" data-portraits={portraits.join(' ')}></div>
     </div>
     <div class="film-copy">
