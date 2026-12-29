@@ -305,8 +305,11 @@ if (mast) {
 }
 button.addEventListener('click', toggle);
 document.addEventListener('keydown', (e) => {
-  if (!visible || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
   const pageFocus = e.target === document.body || e.target === document.documentElement;
+  // Focus is explicit even before the first IntersectionObserver callback.
+  // Unfocused page shortcuts still belong only to the visible player.
+  if (pageFocus && !visible) return;
   if (!pageFocus && (!(e.target instanceof Element) || !root.contains(e.target))) return;
   if (
     e.repeat ||
