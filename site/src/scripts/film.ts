@@ -302,6 +302,7 @@ function toggle() {
     else localStorage.removeItem(key);
   } catch {}
   sync();
+  document.dispatchEvent(new CustomEvent('site:film-pause', { detail: paused }));
 }
 const transcript = root.querySelector<HTMLDetailsElement>('.transcript')!;
 document.addEventListener('keydown', (event) => {

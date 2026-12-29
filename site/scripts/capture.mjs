@@ -15,12 +15,33 @@ await withBrowser(async(origin,browser)=>{
   const page=await browser.newPage({viewport:{width:1200,height:750},deviceScaleFactor:1});
   await page.goto(origin+'/?film=0');
   await page.waitForFunction(()=>window.__film);
-  const art=page.locator('.film-art');
-  await art.evaluate((el,standalone)=>{
-    el.dataset.standalone=String(standalone);
-    Object.assign(el.style,{position:'fixed',inset:'0',height:'100vh',width:'100vw',zIndex:'20',minHeight:'0'});
-    el.parentElement.style.isolation='auto';
-  },mode!=='stills');
+  await page.locator('.film-art').evaluate((el, standalone) => {
+    el.dataset.standalone = String(standalone);
+  }, mode !== 'stills');
+  await page.evaluate(() => {
+    // A constructed stylesheet keeps the page's CSP in effect.
+    const styles = new CSSStyleSheet();
+    styles.replaceSync(`
+      .film-poster, .film-stills, .film-screen::before,
+      .film-copy, .mast[data-film-header], .transport {
+        visibility: hidden !important;
+      }
+    `);
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, styles];
+  });
+  // Place any scene layers inside .film-art and update them from seek().
+  const art = page.locator(film.capture ?? '.film-art');
+  await art.evaluate(el => {
+    Object.assign(el.style, {
+      position: 'fixed', inset: '0', width: '100vw', height: '100vh', zIndex: '20',
+      boxSizing: 'border-box', margin: '0', minWidth: '0', minHeight: '0',
+      maxWidth: 'none', maxHeight: 'none',
+    });
+    if (getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)') {
+      el.style.backgroundColor = 'var(--film-ground)';
+    }
+    el.parentElement.style.isolation = 'auto';
+  });
   async function size(width,height){await page.setViewportSize({width,height});await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))}
   async function frame(t){
     await page.evaluate(async t=>{await window.__film.seek(t);if(document.querySelector('#film').dataset.tier!=='scene')throw Error('Capture requires the real scene')},t);

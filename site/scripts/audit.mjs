@@ -18,6 +18,24 @@ assert.ok(parts.every(p=>['axe','layout','scripts','lighthouse'].includes(p)),'U
 await mkdir('reports',{recursive:true});
 const name=routeName(route)+'-'+preset;
 async function report(type,value){await writeFile('reports/'+type+'-'+name+'.json',JSON.stringify(value,null,2)+'\n')}
+async function assertMotion(page, label, pressed, playing) {
+  const button = page.getByRole('button', { name: label, exact: true });
+  await button.waitFor();
+  assert.equal(await button.textContent(), 'Page motion');
+  assert.equal(await button.getAttribute('title'), label);
+  assert.equal(await button.getAttribute('aria-pressed'), String(pressed));
+  assert.equal(await page.locator('html').getAttribute('data-still'), pressed ? '' : null);
+  await page.getByRole('button', { name: playing ? 'Pause film' : 'Play film', exact: true }).waitFor();
+  await page.locator('#film[data-tier="stills"]').waitFor();
+  const input = page.locator('#film-time');
+  const start = await input.inputValue();
+  if (playing) {
+    await page.waitForFunction(value => document.querySelector('#film-time').value !== value, start);
+  } else {
+    await page.waitForTimeout(150);
+    assert.equal(await input.inputValue(), start);
+  }
+}
 if(parts.includes('lighthouse')){
   assert.notEqual(route,'/404','Choose an indexable route');
   await withPreview(async origin=>{
@@ -75,23 +93,57 @@ if(parts.includes('lighthouse')){
         await page.locator('#theme-toggle').click();
         assert.ok(await page.locator('html').getAttribute('data-theme'));
         if(route==='/'){
-          await page.emulateMedia({reducedMotion:'reduce'});
-          await page.goto(origin+'/?film=stills');
-          await page.getByRole('button',{name:'Pause film'}).click();
-          const input=page.locator('#film-time');
-          const start=Number(await input.inputValue());
-          await page.waitForTimeout(150);
-          assert.equal(Number(await input.inputValue()),start);
-          await page.reload();await page.getByRole('button',{name:'Play film'}).waitFor();
+          const on = 'Page motion: on. Pause page motion and film';
+          const paused = 'Page motion: paused. Resume page motion and film';
+          const reduced = 'Page motion: reduced. Turn page motion on';
+          const motion = page.locator('#still-toggle');
+          for (const reducedMotion of ['no-preference', 'reduce']) {
+            await page.emulateMedia({ reducedMotion });
+            await page.goto(origin+'/?film=stills');
+            const systemReduces = reducedMotion === 'reduce';
+            await assertMotion(page, systemReduces ? reduced : on, systemReduces, true);
+            if (systemReduces) {
+              await motion.click();
+              await assertMotion(page, on, false, true);
+            }
+            await motion.click();
+            await assertMotion(page, paused, true, false);
+            await page.reload();
+            await assertMotion(page, paused, true, false);
+            await motion.click();
+            await assertMotion(page, on, false, true);
+          }
+          await page.evaluate(key => localStorage.removeItem(key), config.slug + '-still');
+          await page.reload();
+          await assertMotion(page, reduced, true, true);
+          await page.getByRole('button', { name: 'Pause film' }).click();
+          await assertMotion(page, reduced, true, false);
+          await page.reload();
+          await assertMotion(page, reduced, true, false);
+          await motion.click();
+          await assertMotion(page, on, false, false);
+          await motion.click();
+          await assertMotion(page, 'Page motion: paused. Turn page motion on', true, false);
+          await motion.click();
+          const input = page.locator('#film-time');
+          const start = await input.inputValue();
           await page.locator('#film').focus();await page.keyboard.press('k');
-          await page.waitForFunction(()=>Number(document.querySelector('#film-time').value)>0);
+          await page.waitForFunction(value => document.querySelector('#film-time').value !== value, start);
           await page.keyboard.press('Space');
           await page.waitForFunction(()=>window.__film);
           const chapter=config.film.chapters.at(-1);
           await page.evaluate(t=>window.__film.seek(t),chapter.start);
           assert.match(await input.getAttribute('aria-valuetext'),new RegExp(chapter.label.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
           const img=page.locator('.film-stills img[src="/film/'+chapter.id+'.webp"]');
-          assert.ok(await img.evaluate(async i=>{await i.decode();return i.naturalWidth>0}));
+          assert.ok(await img.evaluate(async image => {
+            const source = image.currentSrc || image.getAttribute('src');
+            try {
+              await image.decode();
+            } catch {
+              throw Error('Could not decode film still: ' + source);
+            }
+            return image.naturalWidth > 0;
+          }));
           await page.goto(origin+'/?film=1');await page.waitForFunction(()=>window.__film);
           assert.equal(await page.locator('#film').getAttribute('data-tier'),'scene');
           await page.evaluate(()=>document.querySelector('.film-art canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());

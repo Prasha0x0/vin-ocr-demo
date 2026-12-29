@@ -11,6 +11,8 @@ const playButtons = document.querySelectorAll<HTMLButtonElement>('[data-play-mot
 // '1' pauses, '0' plays, null follows the system setting.
 let motion: string | null = null;
 try { motion = localStorage.getItem(motionKey); } catch { /* Follow the system. */ }
+let filmPaused = false;
+try { filmPaused = localStorage.getItem(config.slug + '-film') === 'paused'; } catch {}
 
 function store(key: string, value: string | null) {
   try {
@@ -37,16 +39,28 @@ function showTheme() {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? config.palette.dark.paper : config.palette.light.paper);
 }
 
+function labelMotion(still: boolean) {
+  if (!motionButton) return;
+  let label = 'Page motion: on. Pause page motion and film';
+  if (motion === '1') {
+    label = filmPaused
+      ? 'Page motion: paused. Turn page motion on'
+      : 'Page motion: paused. Resume page motion and film';
+  } else if (still) {
+    label = 'Page motion: reduced. Turn page motion on';
+  }
+  motionButton.hidden = false;
+  motionButton.setAttribute('aria-pressed', String(still));
+  motionButton.setAttribute('aria-label', label);
+  motionButton.title = label;
+}
+
 function showMotion() {
   const still = motion === '1' || (motion !== '0' && reduced.matches);
   root.toggleAttribute('data-still', still);
   root.toggleAttribute('data-motion', motion === '0');
   for (const button of playButtons) button.hidden = !still;
-  if (motionButton) {
-    motionButton.hidden = false;
-    motionButton.setAttribute('aria-pressed', String(still));
-    motionButton.title = still ? 'Turn motion on' : 'Pause motion';
-  }
+  labelMotion(still);
   document.dispatchEvent(new CustomEvent('site:still', {detail: {still}}));
 }
 
@@ -83,6 +97,10 @@ matchMedia('(min-width: 860px)').addEventListener('change', () => {
 });
 darkScheme.addEventListener('change', showTheme);
 reduced.addEventListener('change', showMotion);
+document.addEventListener('site:film-pause', (event) => {
+  filmPaused = (event as CustomEvent<boolean>).detail;
+  labelMotion(root.hasAttribute('data-still'));
+});
 showTheme();
 showMotion();
 

@@ -23,13 +23,13 @@ jobs:
     outputs:
       routes: ${{ steps.matrix.outputs.routes }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: matrix
         run: node --input-type=module -e "import {routes} from './site.config.mjs'; console.log('routes='+JSON.stringify([...routes,'/404']))" >> "$GITHUB_OUTPUT"
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/install
       - run: npm run verify
   audit:
@@ -41,7 +41,7 @@ jobs:
         route: ${{ fromJSON(needs.pages.outputs.routes) }}
         preset: [desktop, mobile]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/install
       - run: npm run build
       - env:
@@ -54,7 +54,7 @@ jobs:
             npm run audit -- --route="$ROUTE" --preset="$PRESET" --only=lighthouse
           fi
       - if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: reports-${{ strategy.job-index }}
           path: site/reports/

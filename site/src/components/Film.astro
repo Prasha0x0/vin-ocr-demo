@@ -11,7 +11,7 @@ const focus = (film as typeof film & { focus?: string }).focus ?? 'right';
 <section id="film" aria-labelledby="film-title" tabindex="0" data-focus={focus}>
   <div class="film-screen">
     <div class="film-art" aria-hidden="true">
-      <picture>
+      <picture class="film-poster">
         <source media="(max-width: 650px) and (orientation:portrait)" srcset="/film/tall.webp"/>
         <img src="/film/wide.webp" width="1440" height="900" alt="" fetchpriority="high"/>
       </picture>

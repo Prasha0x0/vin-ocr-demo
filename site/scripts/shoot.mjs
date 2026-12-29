@@ -30,7 +30,15 @@ await withBrowser(async (origin, browser) => {
           await page.goto(origin + route);
           await page.evaluate(async () => {
             for (const image of document.images) image.loading = 'eager';
-            await Promise.all([...document.images].map(img => img.decode()));
+            await Promise.all([...document.images].map(async img => {
+              const source = img.currentSrc || img.getAttribute('src');
+              if (!source) return;
+              try {
+                await img.decode();
+              } catch {
+                throw Error(`Could not decode image: ${img.currentSrc || source}`);
+              }
+            }));
             await document.fonts.ready;
           });
           for (let index = 0; index < (steps || 1); index++) {
