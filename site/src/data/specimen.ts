@@ -6,8 +6,9 @@ const values: Record<string,number> = {
   S:2, T:3, U:4, V:5, W:6, X:7, Y:8, Z:9
 };
 export function calculate(input: string) {
-  if (!/^[A-HJ-NPR-Z0-9]{17}$/i.test(input)) return null;
-  const vin = input.toUpperCase();
+  const trimmed=input.trim();
+  if (!/^[A-HJ-NPR-Z0-9]{17}$/i.test(trimmed)) return null;
+  const vin = trimmed.toUpperCase();
   const cells = [...vin].map((letter,i)=>{
     const value = Number.isNaN(Number(letter)) ? values[letter] : Number(letter);
     return {letter,value,weight:weights[i],product:value*weights[i]};

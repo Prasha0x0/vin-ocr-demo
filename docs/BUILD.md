@@ -214,3 +214,7 @@ reader has no quality gate. The keys come in alphabetical order.
 | `{"message": "send one photo as the request body"}` | The event had no photo. Check that `event.json` is not empty. |
 | The reader is very slow on a Mac | The images are for x86_64. Apple silicon emulates them. |
 | `curl: (22) ... 429` when you get a Commons photo | Wikimedia Commons limits downloads. Wait a minute and try again. |
+
+## Request size
+
+For a buffered synchronous invocation, AWS limits each request and each response to 6 MB (1 MB = 1,024 KB). Base64 uses four characters per three input bytes before JSON overhead. A JPEG of about 4 MB or less leaves room for the event fields. [AWS Lambda quotas, function configuration and execution](https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html).

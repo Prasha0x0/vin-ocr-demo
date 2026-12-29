@@ -13,7 +13,7 @@ const starting=calculate(invented)!;
 <p class="lead">Change a letter or a digit and watch what happens at position nine.</p>
 <figure class="check-cell"><strong>3</strong><figcaption>Check digit on the invented plate</figcaption></figure></div><div class="lab-tool"><label for="sample">Invented VIN</label>
 <input type="text" id="sample" value={invented} autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="input-hint"/>
-<p id="input-hint">Use 17 letters and digits. I, O and Q are excluded because they resemble numerals. The calculator works here in your browser. It stores and sends nothing.</p>
+<p id="input-hint">Use 17 letters and digits. Outer spaces are ignored. Remove spaces between characters. I, O and Q are excluded because they resemble numerals. The calculator works here in your browser. It stores and sends nothing.</p>
 <button id="change" type="button">Change one character</button> <button id="reset" type="button">Restore invented VIN</button>
 <output aria-live="polite" for="sample" id="verdict" class="match">✓ Match · 256 = 23 × 11 + 3. Position nine is 3.</output>
 </div></div><div class="calculation"><h2>Read the calculation</h2><p>Each cell shows its character, value × position weight, and product. The ninth weight is zero, so the character being checked contributes nothing to the sum.</p>
@@ -26,7 +26,7 @@ const starting=calculate(invented)!;
 </div><div><h3>2. Find the lines</h3><Specimen boxes/>
 </div></div><div class="pipeline-notes"><div><h3>3. Recognise the text</h3><p>The saved recogniser readings below follow the detector’s order. The identifier is invented.</p>
 <ol>{answer.items.map(item=><li><code>{item.text}</code> · score {item.score}</li>)}</ol>
-</div><div><h3>4. Consider candidates</h3><p>The saved <code>candidates</code> array is empty. The engine still returned a selected line in <code>text</code>.</p>
+</div><div><h3>4. Consider candidates</h3><p>The reader selected the line below the VIN label. It returned that reading in <code>text</code> and listed no alternatives in <code>candidates</code>.</p>
 </div><div><h3>5. Check the rule</h3><p>The recogniser read the leading zero as O. The VIN rules convert O to 0 because the letter O cannot occur in a VIN. The saved <code>checksum_ok</code> is {String(answer.checksum_ok)}. The calculator above independently evaluates the same position weights.</p>
 </div><div><h3>6. Return the answer</h3><p><strong class="match">✓ {answer.status}</strong> · {answer.kind} · invented <code>{answer.text}</code><br/>{answer.reason}.</p>
 <a href={raw} download="answer.json">Download the saved JSON</a></div></div></section>
@@ -53,7 +53,7 @@ function update(){
 }
 input.addEventListener('input',update);
 document.querySelector('#change')!.addEventListener('click',()=>{
-  const value=calculate(input.value)?input.value.toUpperCase():invented;
+  const value=calculate(input.value)?input.value.trim().toUpperCase():invented;
   const lastValue=calculate(value)!.cells[16].value;
   input.value=value.slice(0,-1)+(lastValue===7?'8':'7');update();
 });

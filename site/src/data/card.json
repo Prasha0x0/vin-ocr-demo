@@ -5,7 +5,7 @@
   "summary": "I built a reader for vehicle, boat and equipment plates. Follow one invented identifier through the published engine, then change a character to see how the check digit responds.",
   "facts": [
     {
-      "label": "Frozen test exact · 156 photos, 1,769 MB",
+      "label": "Exact outcomes incl. abstentions · 1,769 MB",
       "value": "69.9%",
       "source": "docs/SCORES.md"
     },
@@ -29,10 +29,16 @@
     "three.js"
   ],
   "links": {
-    "site": "https://vin-ocr-demo.pages.dev/",
-    "repo": "https://github.com/Prasha0x0/vin-ocr-demo"
+    "site": "https://vin-ocr.prashansa.com.np/",
+    "repo": "https://github.com/Prasha0x0/vin-ocr-demo",
+    "lab": "https://vin-ocr.prashansa.com.np/lab/",
+    "paper": "https://vin-ocr.prashansa.com.np/paper/"
   },
   "alt": "Raking light across an invented identifier stamped into brushed metal and held by four rivets.",
   "limits": "Labels are model drafts and timings come from a Lambda stand-in because this image has never run on real AWS.",
-  "scores": null
+  "scores": {
+    "technical": 7,
+    "visual": 7,
+    "awe": 7
+  }
 }

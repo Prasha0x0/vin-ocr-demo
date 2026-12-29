@@ -1,7 +1,7 @@
 <h1 align="center">VIN / HIN / Serial Plate Reader</h1>
 
 <p align="center">
-  A fast, small OCR reader for vehicle, boat and equipment identifier plates.<br>
+  Vehicle, boat and equipment plate OCR. At the same 3,008 MB setting, the Rust reader used 165 MB peak memory against 1,239 MB for the earlier reader in a local Lambda stand-in. <a href="docs/SCORES.md">Measurements and limits</a>.<br>
   One Rust engine runs as an AWS Lambda container from 128 MB up, and in the browser as WebAssembly.
 </p>
 
@@ -26,7 +26,7 @@ identifier, its kind and a status:
 
 | Status | Meaning |
 | ------ | ------- |
-| `ok` | The reader has proof, for example a valid VIN check digit. You can use the answer. |
+| `ok` | Format checks support the reading, for example a matching VIN check digit. Compare it with the plate before relying on it. |
 | `review` | The reader found a likely identifier, but it has no proof. A person must look. |
 | `retake` | The reader found no identifier. Take the photo again. |
 
@@ -134,40 +134,22 @@ send the command again.
   `LD_PRELOAD`, `MALLOC_CONF`). Do not change them.
 - **Timeout:** the default of 3 s is too short. At 1,769 MB the slowest photo took 3.6 s in the
   stand-in, and a cold start adds about 0.5 s. Below 256 MB, use 30 s.
-- **Photo size:** a Lambda call takes at most 6 MB, and base64 makes a photo one third larger. Send
+- **Photo size:** a buffered synchronous Lambda request has a 6 MB payload limit ([quota and calculation](docs/BUILD.md#request-size)), and base64 makes a photo one third larger. Send
   photos of at most about 4 MB. The benchmark sent JPEGs with a long side of at most 1,600 px.
 - **Photo types:** JPEG, PNG and BMP. Convert HEIC photos before you send them.
 
 **4. Send a photo.** A direct call takes the photo in base64 in `body_b64`:
 
 ```bash
-printf '{"body_b64": "%s"}' "$(base64 < photo.jpg | tr -d '\n')" > event.json
+printf '{"body_b64": "%s"}' "$(base64 < site/src/data/plate.jpg | tr -d '\n')" > event.json
 aws lambda invoke --function-name vin-reader --region $REGION --payload fileb://event.json answer.json
 cat answer.json
 ```
 
-`aws lambda invoke` prints `"StatusCode": 200`. `answer.json` then holds one JSON object. These
-are its main fields for the Quick start photo, from the first call in the stand-in (a cold start).
-The real answer has its keys in alphabetical order; `items` (33 text lines here), `timing` and
-other fields are left out:
+Inspect the response in `answer.json`. For comparison, the [saved local batch command](site/src/data/read.sh) returned these fields on the invented Quick start plate. The [complete captured output](site/src/data/answer.json) includes three detected text lines. This example has no AWS invocation or cold-start measurements.
 
 ```json
-{
-  "text": "YV3U1W124NA207687",
-  "vin": "YV3U1W124NA207687",
-  "kind": "vin",
-  "status": "ok",
-  "reason": "17 characters after a VIN label, check digit valid",
-  "confidence": 0.9975,
-  "checksum_ok": true,
-  "orientation": 0,
-  "method": "label, below",
-  "box": [[510.0, 555.9], [767.4, 594.1], [759.7, 645.9], [502.3, 607.6]],
-  "candidates": ["1G11NKS1885800323"],
-  "vins": [{"check_digit_ok": true, "vin": "YV3U1W124NA207687"}],
-  "backend": "vinread-rs ort det_v6tiny+rec_v6small",
-  "lambda": {"cold": true, "init_s": 0.151, "maxrss_mb": 112, "memory_mb": 1769}
-}
+{"text": "0NP7T4KA3R1000017", "kind": "vin", "status": "ok", "reason": "17 characters after a VIN label, check digit valid", "confidence": 0.9968, "checksum_ok": true, "box": [[104.8, 225.4], [1493.1, 225.4], [1493.1, 366.5], [104.8, 366.5]], "candidates": []}
 ```
 
 [The answer](docs/BUILD.md#the-answer) explains every field. An event with no photo gets
@@ -194,7 +176,7 @@ curl -sS --data-binary @photo.jpg -H 'Content-Type: image/jpeg' "$URL"
 For a REST API (v1), add the photo's media type (for example `image/jpeg`) to the binary media
 types, so that the body arrives in base64.
 
-**Choose the MemorySize.** The reader does more work when it gets more CPU. These are the stand-in
+**Choose the MemorySize.** The reader does more work when it gets more CPU. Here p50 is the median warm time, p95 the time by which 95% of warm calls finished, and peak RSS the largest measured resident memory of the process. These are the stand-in
 results of four sizes (all 14 sizes are in [docs/SCORES.md](docs/SCORES.md#results-by-memorysize)):
 
 | MemorySize | Exact (test) | p50 | p95 | Slowest photo | Cold start | Cost per 1,000 photos | Use |
@@ -221,7 +203,7 @@ aws iam delete-role --role-name vin-ocr-lambda
 
 The reader against the strongest baselines, all in the same local Lambda stand-in (not real AWS).
 Accuracy is on a frozen test split of 156 photos (54 customer inspection photos, 102 openly
-licensed web photos). Times are over all 516 photos.
+licensed web photos). Times are over all 516 photos. Models drafted the labels and people have yet to verify them. This image has never run on real AWS.
 
 | System | MemorySize | Exact | Confidently wrong | Needs a person | p50 | p95 | Peak memory | Cost per 1,000 |
 | ------ | ---------- | ----- | ----------------- | -------------- | --- | --- | ----------- | -------------- |
@@ -232,9 +214,9 @@ licensed web photos). Times are over all 516 photos.
 | PaddleOCR 3.8 | 3,008 MB | 57.7% | 2.6% | 82.7% | 1.69 s | 8.34 s | 2,799 MB | $0.153 |
 | Tesseract 5.5 | 3,008 MB | 14.1% | 0.0% | 98.7% | 0.36 s | 1.39 s | 160 MB | $0.029 |
 
-- **Exact:** the answer is the same as the label, with any status. **Confidently wrong:** the
+- **Exact:** at 1,769 MB, 92 matching transcriptions plus 17 correct abstentions give 109/156 (69.9%). An unreadable or identifier-free photo earns credit when the reader withholds a confident answer. The one-edit score is 110 transcriptions within one edit plus the same 17 abstentions, or 127/156 (81.4%). In total 100/156 (64.1%) needed a person. **Confidently wrong:** the
   status is `ok`, but the answer is wrong. **Needs a person:** `review`, `retake` or no answer.
-- **Accuracy is about equal to the earlier reader** (one photo apart; McNemar p = 0.5), with fewer
+- **Accuracy is about equal to the earlier reader** (one photo apart at 1,769 MB against the earlier reader at 3,008 MB. The one-sided paired McNemar test gives p = 0.676, with 9 wins and 10 losses), with fewer
   confident errors, an 8 times shorter median time at 1,769 MB, about 1/9 of the memory and 1/7 of
   the cost. On inspection photos, the real use case, the reader gets 63.0% exact against 66.7%.
 - **Not every target is met.** The scoreboard runs 342 checks: 316 pass, 25 fail and 1 is deferred

@@ -22,3 +22,8 @@ test('remainder ten uses X',()=>{
 test('length and excluded letters',()=>{
   for(const bad of [invented.slice(1),invented+'7','ß'+invented.slice(2),...['I','O','Q'].map(c=>c+invented.slice(1))]) assert.equal(calculate(bad),null);
 });
+
+test('paste trims only the outside of a VIN',()=>{
+  assert.deepEqual(calculate(' '+invented+'  '),calculate(invented));
+  assert.equal(calculate(invented.slice(0,3)+' '+invented.slice(3)),null);
+});

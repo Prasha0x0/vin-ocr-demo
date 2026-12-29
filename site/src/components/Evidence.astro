@@ -1,9 +1,10 @@
 ---
-import {benchmark as b,source} from '../data/evidence';
+import {benchmark as b,outcomes as o,source,runSource} from '../data/evidence';
 ---
 <div class="ledger">
   <div><strong>{b.testExact}</strong><span>Frozen test · {b.test} photos</span></div>
   <div><strong>{b.devExact}</strong><span>Development · {b.dev} photos</span></div>
 </div>
-<p>At {b.memory} MB, the reader matched the label on {b.testExact} of the frozen test photos. I tuned it on the development split, which makes the development score optimistic. One test answer ({b.wrong}) was confidently wrong.</p>
+<p>At {b.memory} MB, {o.test.exactText} transcriptions matched their labels and {o.test.abstain} photos earned credit for a correct abstention. Together they give {o.test.exactText+o.test.abstain}/{b.test} exact outcomes. An abstention means the reader withheld a confident answer on a photo labelled unreadable or without an identifier.</p>
+<p><strong>64.1% needed a person</strong> ({o.test.review}/{b.test}). One test photo received a wrong <code>ok</code>. On development photos, the same rule credited {o.dev.exactText} exact transcriptions and {o.dev.abstain} abstentions. I tuned on that split, so its score is optimistic. <a href={runSource}>Saved run</a></p>
 <p class="source">Models drafted the labels and people have yet to verify them. The timings come from a local Lambda stand-in. This image has never run on real AWS. <a href={source}>Measurement tables and protocol</a></p>

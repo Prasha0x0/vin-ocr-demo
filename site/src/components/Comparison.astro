@@ -9,7 +9,7 @@ const measures = [
 const value = (text:string) => Number(text.replace(/[$,]/g,''));
 ---
 <figure class="comparison">
-  <figcaption>At the same {reader[1]} MB setting, the Rust reader matched {reader[2]} of test labels. The earlier reader matched {earlier[2]}.</figcaption>
+  <figcaption>At the same {reader[1]} MB setting, the exact-outcome score was {reader[2]} for the Rust reader and {earlier[2]} for the earlier reader. Both scores include correct abstentions.</figcaption>
   {measures.map(({column,label,unit})=>{
     const max = Math.max(value(reader[column]),value(earlier[column]));
     return <div class="compare-measure"><h3>{label}</h3>{[reader,earlier].map(row=>
