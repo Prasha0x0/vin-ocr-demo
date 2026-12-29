@@ -9,27 +9,27 @@ import {rule} from '../data/evidence';
 const starting=calculate(invented)!;
 ---
 <Base title="Lab"><article class="reader calculator">
-<p class="eyebrow">Workshop / Lab</p><h1>Test the stamp</h1>
+<div class="lab-top"><div class="lab-intro"><p class="eyebrow">Workshop / Lab</p><h1>Test the stamp</h1>
 <p class="lead">Change a letter or a digit and watch what happens at position nine.</p>
-<label for="sample">Invented VIN</label>
+<figure class="check-cell"><strong>3</strong><figcaption>Check digit on the invented plate</figcaption></figure></div><div class="lab-tool"><label for="sample">Invented VIN</label>
 <input type="text" id="sample" value={invented} autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="input-hint"/>
 <p id="input-hint">Use 17 letters and digits. I, O and Q are excluded because they resemble numerals. The calculator works here in your browser. It stores and sends nothing.</p>
 <button id="change" type="button">Change one character</button> <button id="reset" type="button">Restore invented VIN</button>
 <output aria-live="polite" for="sample" id="verdict" class="match">✓ Match · 256 = 23 × 11 + 3. Position nine is 3.</output>
-<p>Each cell shows its character, value × position weight, and product. The ninth weight is zero, so the character being checked contributes nothing to the sum.</p>
+</div></div><div class="calculation"><h2>Read the calculation</h2><p>Each cell shows its character, value × position weight, and product. The ninth weight is zero, so the character being checked contributes nothing to the sum.</p>
 <ol class="cells" id="cells">{starting.cells.map(c=><li><b>{c.letter}</b><small>{c.value} × {c.weight}</small><span>= {c.product}</span></li>)}</ol>
 <p>Use X when the remainder is ten. The US regulation requires this check for vehicles made for the US market, with an import exception. Other markets have their own rules. ISO 3779 allows the maker to use position nine as part of the descriptor. <a href={rule}>Format rules and sources</a></p>
 <noscript><p>The cells show the worked example. Enable JavaScript to recalculate after editing.</p></noscript>
-<section class="pipeline"><Heading label="Saved engine run" title="From light to letters"/>
+</div><section class="pipeline"><Heading label="Saved engine run" title="From light to letters"/>
 <p>The film uses this single local run of the published Lambda image. The commands and JSON preserve the first attempt. Editing the calculator above only changes the live arithmetic.</p>
-<h3>1. Photograph</h3><Specimen/>
-<h3>2. Find the lines</h3><Specimen boxes/>
-<h3>3. Recognise the text</h3><p>The saved recogniser readings below follow the detector’s order. The identifier is invented.</p>
+<div class="photo-pair"><div><h3>1. Photograph</h3><Specimen/>
+</div><div><h3>2. Find the lines</h3><Specimen boxes/>
+</div></div><div class="pipeline-notes"><div><h3>3. Recognise the text</h3><p>The saved recogniser readings below follow the detector’s order. The identifier is invented.</p>
 <ol>{answer.items.map(item=><li><code>{item.text}</code> · score {item.score}</li>)}</ol>
-<h3>4. Consider candidates</h3><p>The saved <code>candidates</code> array is empty. The engine still returned a selected line in <code>text</code>.</p>
-<h3>5. Check the rule</h3><p>The saved <code>checksum_ok</code> is {String(answer.checksum_ok)}. The calculator above independently evaluates the same position weights.</p>
-<h3>6. Return the answer</h3><p><strong class="match">✓ {answer.status}</strong> · {answer.kind} · invented <code>{answer.text}</code><br/>{answer.reason}.</p>
-<a href={raw} download="answer.json">Download the saved JSON</a></section>
+</div><div><h3>4. Consider candidates</h3><p>The saved <code>candidates</code> array is empty. The engine still returned a selected line in <code>text</code>.</p>
+</div><div><h3>5. Check the rule</h3><p>The saved <code>checksum_ok</code> is {String(answer.checksum_ok)}. The calculator above independently evaluates the same position weights.</p>
+</div><div><h3>6. Return the answer</h3><p><strong class="match">✓ {answer.status}</strong> · {answer.kind} · invented <code>{answer.text}</code><br/>{answer.reason}.</p>
+<a href={raw} download="answer.json">Download the saved JSON</a></div></div></section>
 </article></Base>
 <script>
 import {calculate,invented} from '../data/specimen';

@@ -1,0 +1,69 @@
+/* Numbered stamp cells on the saved reading, with their parts in reading order. */
+.parts dl {display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0;}
+.parts dl>div {display:flex;flex-direction:column-reverse;border-bottom:2px solid var(--line);padding:.2rem .55rem;}
+.parts dt {font-size:.75rem;color:var(--muted);}
+.parts dd {font:600 clamp(1.2rem,2.1vw,1.75rem) monospace;margin:0;}
+.parts dl>div:nth-child(3) {border-color:var(--accent);color:var(--accent);}
+.photo-story>div {display:grid;grid-template-columns:1fr;align-items:start;}
+.workshop .results-story .ledger {background:var(--ink);color:var(--paper);padding:1.5rem 3%;border:0;}
+.reader.calculator,.reader.research,.reader.colophon {max-width:1180px;margin:auto;}
+.lab-top,.paper-cover,.author-intro {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,6vw,88px);align-items:start;}
+.lab-top {border-block:3px double var(--line);padding:clamp(20px,3vw,44px) 0;}
+.lab-intro .lead,.author-intro .lead,.paper-cover .lead {max-width:34ch;}
+.check-cell {display:flex;align-items:center;gap:1rem;margin:1.5rem 0 .4rem;}
+.check-cell strong {font:650 2.7rem/1 monospace;color:var(--accent);padding:.2em .35em;border:3px double currentColor;}
+.check-cell figcaption {border:none;max-width:15ch;}
+.lab-tool {padding:clamp(18px,3vw,38px);border:1px solid var(--line);background:light-dark(#eceade,#212b2d);min-width:0;}
+.lab-tool label {display:block;font-weight:650;margin-bottom:.5rem;}
+.lab-tool input[type=text]{max-width:100%;width:100%;}
+.lab-tool button {margin:.25rem .3rem .25rem 0;}
+.lab-tool output {margin-bottom:0;font-weight:650;}
+.calculation,.pipeline {padding-top:clamp(32px,5vw,68px);}
+.calculation p,.pipeline>p,.research>p,.research .print-part>p {max-width:68ch;}
+.calculation h2 + p {margin-bottom:1.6rem;}
+.cells li {padding:.8rem .12rem;}
+.cells li:nth-child(9){background:light-dark(#e9e6da,#2b3334);}
+.photo-pair,.pipeline-notes,.paper-method,.credits-grid {display:grid;gap:clamp(20px,3.4vw,52px);grid-template-columns:repeat(2,minmax(0,1fr));}
+.pipeline-notes>div,.credits-grid>div {border-top:3px double var(--line);}
+.pipeline .specimen {margin:.5rem 0 2rem;}
+.pipeline header,.credits-grid header,.paper-method header {margin-top:1.6rem;}
+.research .paper-cover {padding-bottom:2rem;border-bottom:3px double var(--line);}
+.paper-cover h1 {font-size:clamp(3.4rem,6.5vw,5.8rem);}
+.abstract-results .ledger {margin:0;}
+.abstract-results .ledger strong {font-size:clamp(2.6rem,4.8vw,4rem);}
+.paper-method {align-items:center;margin:2rem 0 0;}
+.research .print-part {border-top:3px double var(--line);margin-top:3rem;}
+.research .wide-table {background:light-dark(#f0ede2,#1d2627);padding:.6rem 1rem;}
+.research .wide-table tr:nth-child(1) {font-weight:650;}
+.research tr:nth-child(1) td {border-bottom:2px solid var(--line);}
+.author-intro {align-items:center;padding-bottom:2rem;}
+.colophon .credits-grid {margin:1.2rem 0 3rem;}
+.missing-page {min-height:70svh;padding-block:clamp(4rem,9vw,9rem);}
+.missing-code {font:600 clamp(4rem,12vw,8rem)/1 monospace;letter-spacing:.08em;border-block:3px double var(--line);width:max-content;margin:0 0 .3em;color:var(--muted);}
+@media(min-width:851px){
+  .workshop .photo-story {grid-template-columns:1fr;}
+  .workshop .photo-story>div {max-width:none;grid-template-columns:1fr 1fr;column-gap:4%;}
+  .photo-story h2,.photo-story p {grid-column:1;}
+  .photo-story .specimen {grid-column:2;grid-row:1 / span 3;align-self:center;margin:0;}
+}
+@media(max-width:850px) {
+  .lab-top,.paper-cover,.paper-method,.author-intro {grid-template-columns:1fr;}
+  .check-cell {display:none;}
+  .lab-top {gap:1.2rem;}
+}
+@media(max-width:650px) {
+  .photo-pair,.pipeline-notes,.credits-grid {grid-template-columns:1fr;gap:.75rem;}
+  .paper-method {margin-top:.5rem;gap:0;}
+  .calculator .eyebrow,.research .eyebrow,.colophon .eyebrow {margin-top:0;}
+  .research .wide-table {padding-inline:0;}
+}
+@media print{
+  .reader.research{max-width:none;}
+  .paper-cover,.paper-method {display:block;}
+  .paper-cover h1 {font-size:30pt;}
+  .abstract-results .ledger {padding:.6rem 0;}
+  .abstract-results .ledger strong {font-size:23pt;}
+  .research .specimen {max-width:18rem;margin:.8rem 0;}
+  .research .print-part {border:0;margin:0;}
+  .research .wide-table {padding:0;background:white;}
+}

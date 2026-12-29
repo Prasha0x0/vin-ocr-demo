@@ -51,8 +51,17 @@ if(parts.includes('lighthouse')){
         if(violations.length)await report('axe-'+theme,violations);
         assert.deepEqual(violations.map(v=>v.id),[],name+' '+theme);
       }
-      if(parts.includes('layout'))for(const width of preset==='desktop'?[768,1280]:[320,375]){
-        await page.setViewportSize({width,height:presets[preset].height});
+      if(parts.includes('layout'))for(const [width,height] of preset==='desktop'?[[768,900],[1280,900]]:[[320,640],[375,812],[667,375]]){
+        await page.setViewportSize({width,height});
+        if(route==='/'){
+          const geometry=await page.evaluate(()=>{
+            const bounds=selector=>document.querySelector(selector).getBoundingClientRect();
+            const art=bounds('.film-art'), title=bounds('.film-heading'), cue=bounds('.film-caption');
+            return {fills:art.width===innerWidth && art.height===innerHeight && art.top===0,
+              fits:title.top>=bounds('.mast').bottom-1 && title.bottom<cue.top && cue.bottom<=bounds('.transport').top+1};
+          });
+          assert.deepEqual(geometry,{fills:true,fits:true},width+' × '+height);
+        }
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),route+' overflows at '+width);
       }
       if(parts.includes('scripts')){

@@ -1,8 +1,15 @@
 ---
 import config,{routes} from '../../site.config.mjs';
 import chromeUrl from '../scripts/chrome.ts?worker&url';
+const home = Astro.url.pathname === '/';
 ---
-<header class="mast"><a class="brand" href="/"><img src="/favicon.svg" width="28" height="28" alt=""/>{config.name}</a>
-<nav aria-label="Primary">{routes.slice(1).map(route=><a href={route} aria-current={Astro.url.pathname===route?'page':undefined}>{route.split('/')[1]}</a>)}</nav>
-<button hidden id="theme-toggle" type="button">Theme</button><button hidden id="still-toggle" aria-label="Pause motion" aria-pressed="false" type="button">Motion</button></header>
+<header class="mast" data-film-header={home || undefined}>
+  <a class="brand" href="/"><img src="/favicon.svg" width="28" height="28" alt=""/>{config.name}</a>
+  <nav aria-label="Primary">{routes.slice(1).map(route=><a href={route} aria-current={Astro.url.pathname===route?'page':undefined}>{route.split('/')[1]}</a>)}</nav>
+  <button hidden id="theme-toggle" type="button">Theme</button>
+  <button hidden id="still-toggle" aria-label="Pause motion" aria-pressed="false" type="button">Motion</button>
+  {home && routes.length>1 && <details class="mobile-menu"><summary>Menu</summary>
+    <nav aria-label="Pages">{routes.slice(1).map(r=><a href={r}>{r.split('/')[1]}</a>)}</nav>
+  </details>}
+</header>
 <script is:inline src={chromeUrl} type="module"></script>

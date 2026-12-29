@@ -3,6 +3,7 @@ import config from '../../site.config.mjs';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/base.css';
+import '../styles/workshop.css';
 interface Props { title?: string; missing?:boolean }
 const {title,missing}=Astro.props;
 const fullTitle=title?title+' | '+config.name:config.name;

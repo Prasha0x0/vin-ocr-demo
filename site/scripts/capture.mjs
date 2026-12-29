@@ -16,10 +16,11 @@ await withBrowser(async(origin,browser)=>{
   await page.goto(origin+'/?film=0');
   await page.waitForFunction(()=>window.__film);
   const art=page.locator('.film-art');
-  await art.evaluate(el=>{
+  await art.evaluate((el,standalone)=>{
+    el.dataset.standalone=String(standalone);
     Object.assign(el.style,{position:'fixed',inset:'0',height:'100vh',width:'100vw',zIndex:'20',minHeight:'0'});
     el.parentElement.style.isolation='auto';
-  });
+  },mode!=='stills');
   async function size(width,height){await page.setViewportSize({width,height});await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))}
   async function frame(t){
     await page.evaluate(async t=>{await window.__film.seek(t);if(document.querySelector('#film').dataset.tier!=='scene')throw Error('Capture requires the real scene')},t);
@@ -32,8 +33,12 @@ await withBrowser(async(origin,browser)=>{
       const dest=join(dir,path);await sharp(await frame(t)).toFile(dest);
       if(dir===resolve('public')){await mkdir('dist/film',{recursive:true});await copyFile(dest,join('dist',path))}
     }
-    for(const c of film.chapters)await save(config.film.stills[c.id] ?? c.start,1200,750,'film/'+c.id+'.webp');
-    await save(film.poster.wide,1440,900,'film/wide.webp');await save(film.poster.tall,640,720,'film/tall.webp');
+    for(const c of film.chapters){
+      const t=config.film.stills[c.id] ?? c.start;
+      await save(t,1440,900,'film/'+c.id+'.webp');
+      await save(t,480,960,'film/'+c.id+'-portrait.webp');
+    }
+    await save(film.poster.wide,1440,900,'film/wide.webp');await save(film.poster.tall,480,960,'film/tall.webp');
     await save(film.poster.og,1200,630,'og.png');
   }else if(mode==='sheet'){
     await size(480,300);
@@ -49,7 +54,7 @@ await withBrowser(async(origin,browser)=>{
     const temp=await mkdtemp(join(tmpdir(),'film-frames-'));
     const fps=24;
     try{
-      for(let i=0;i<Math.round(length*fps);i++)await sharp(await frame(start+i/fps)).png().toFile(join(temp,String(i).padStart(4,'0')+'.png'));
+      for(let i=0;i<Math.round(length*fps);i++)await sharp(await frame(start + 3.4*(.5-.5*Math.cos(2*Math.PI*i/(length*fps))))).png().toFile(join(temp,String(i).padStart(4,'0')+'.png'));
       const input=['-y','-loglevel','error','-framerate',String(fps),'-i',join(temp,'%04d.png'),'-an'];
       execFileSync('ffmpeg',[...input,'-c:v','libx264','-pix_fmt','yuv420p','-movflags','+faststart',join(dir,'loop.mp4')]);
       execFileSync('ffmpeg',[...input,'-vf','fps=12,scale=480:300','-c:v','libwebp_anim','-quality','65','-loop','0',join(dir,'loop.webp')]);

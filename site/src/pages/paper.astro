@@ -6,19 +6,19 @@ import Evidence from '../components/Evidence.astro';
 import Specimen from '../components/Specimen.astro';
 import {benchmark as b,comparisons,source,rule} from '../data/evidence';
 ---
-<Base title="Paper"><article class="reader">
-<p class="eyebrow">Workshop paper · Prashansa Tuladhar</p><h1>Reading identifier plates</h1>
+<Base title="Paper"><article class="reader research">
+<div class="paper-cover"><div><p class="eyebrow">Workshop paper · Prashansa Tuladhar</p><h1>Reading identifier plates</h1>
 <p class="lead">A small Rust reader locates a line of text, reads it, and decides how much evidence the plate gives for that answer.</p>
-<a href="/paper/vin-ocr.pdf" class="screen-only">Download the paper (PDF)</a>
-<Heading label="Task and data" title="One photograph, one decision"/>
+<a href="/paper/vin-ocr.pdf" class="screen-only">Download the paper (PDF)</a></div><div class="abstract-results"><Evidence/></div></div>
+<div class="paper-method"><div><Heading label="Task and data" title="One photograph, one decision"/>
 <p>Vehicle frames, boat transoms and equipment plates hold different kinds of identifiers. The reader returns the text, its kind and a status. It can also ask for a clearer photograph.</p>
 <p>The frozen split contains {b.dev} development photos and {b.test} test photos. It includes web photographs and inspection photographs. Multimodal models drafted the labels, and further models checked difficult cases and test labels. Human verification is still outstanding.</p>
-<Specimen/>
+</div><Specimen/></div>
 <Heading label="Method" title="Look, read, then check"/>
 <p>The pipeline decodes and orients the image, detects lines and recognises their characters with PP-OCR models in ONNX Runtime. Rust rules consider the shape of the identifier, nearby label words and available check digits. The memory setting governs how much extra work a weak reading gets.</p>
-<section class="print-part"><Heading label="Results" title="Agreement with draft labels"/><Evidence/>
+<section class="print-part"><Heading label="Results" title="Accuracy, time and memory"/>
 <p>{b.withinOne} of test readings were within one character of the label at {b.memory} MB. Exact agreement includes a correct text returned for review. For a photo without an identifier, withholding an ok answer counts as exact.</p>
-<div class="wide-table"><Table caption="Frozen test accuracy and warm timing. Memory setting and peak RSS in MB, p50 and p95 in ms, estimated US dollars per 1,000 photos." headings={['System','Setting','Exact','p50','p95','Peak RSS','Cost']} rows={comparisons}/></div>
+<p class="source">The labels are model drafts without human verification. Timings come from a local Lambda stand-in. This image has never run on real AWS. <a href={source}>Measurement protocol</a></p><div class="wide-table"><Table caption="Frozen test accuracy and warm timing. Memory setting and peak RSS in MB, p50 and p95 in ms, estimated US dollars per 1,000 photos." headings={['System','Setting','Exact','p50','p95','Peak RSS','Cost']} rows={comparisons}/></div>
 <p>Accuracy uses the test split. Timing covers both splits. At the same 3,008 MB setting, the earlier reader and this one were about equal on exact answers. The Rust reader used less time and peak memory, with a lower estimated cost. Tesseract was quick, but matched fewer labels. <a href={source}>Full tables and baseline settings</a></p></section>
 <section class="print-part"><Heading label="Scope" title="Where the evidence ends"/>
 <p>A check digit can agree by chance. Equipment serials often have no independent check. Glare and shallow impressions can obscure letters even when the detector finds the right line. Inspection photographs remain private, and agreement with draft labels can differ from agreement with a human reading.</p>

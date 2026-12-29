@@ -12,7 +12,7 @@ const config = {
   accent:{light:'#205c3c',dark:'#b0e5b8'}, classes:['#b0e5b8','#ffd49b'],
   fonts:{display:'Newsreader, Georgia, serif',body:'Manrope, system-ui, sans-serif'},
   pages:{story:true,lab:true,paper:true,about:true},
-  film:{duration:26,chapters:[
+  film:{focus:'center',duration:26,chapters:[
     ['plate',0,'Plate','Light across steel','A grazing light catches the stamped edges.','The plate carries an invented vehicle identifier. Four rivets hold it in place.'],
     ['finding',5,'Finding','Find the lines','The detector outlines three lines on the plate.','These quadrilaterals come from one saved run of the published reader.'],
     ['reading',8.7,'Reading','Lift the impression','Seventeen impressions rise from the metal.','Each piece keeps its place in the line that the engine read.'],

@@ -97,13 +97,50 @@ export function createScene(canvas:HTMLCanvasElement,{face,normal}:Awaited<Retur
   result.position.set(0,.65,1);
   const checkLamp=new THREE.Mesh(new THREE.BoxGeometry(.39,.048,.07),new THREE.MeshBasicMaterial({color:0xb9efa6}));
   assembly.add(checkLamp);
+  // Machine oil and fine scoring break up the dark bench behind the specimen.
+  const benchCanvas=document.createElement('canvas');
+  benchCanvas.width=1024;benchCanvas.height=768;
+  const bench=benchCanvas.getContext('2d')!;
+  let seed=253;
+  const random=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296};
+  const pixels=bench.createImageData(1024,768);
+  for(let y=0;y<768;y++) for(let x=0;x<1024;x++){
+    const index=(y*1024+x)*4;
+    const grain=random()*6+2*Math.sin(y*.14)+1.5*Math.cos(.011*x+.009*y);
+    pixels.data.set([36+grain,45+grain,46+grain,255],index);
+  }
+  bench.putImageData(pixels,0,0);
+  for(let i=0;i<160;i++){
+    const x=random()*1024,y=random()*768,length=6+random()*95;
+    bench.strokeStyle=i%3?'rgba(0,0,0,.13)':'rgba(183,188,171,.10)';
+    bench.lineWidth=.45+random()*.8;bench.beginPath();bench.moveTo(x,y);
+    bench.lineTo(x+length,y+length*(random()-.5)*.48);bench.stroke();
+  }
+  const bedTexture=new THREE.CanvasTexture(benchCanvas);
+  bedTexture.colorSpace=THREE.SRGBColorSpace;
+  bedTexture.wrapS=bedTexture.wrapT=THREE.RepeatWrapping;
+  bedTexture.repeat.set(8,8);textures.push(bedTexture);
+  const bed=new THREE.Mesh(new THREE.PlaneGeometry(96,72),
+    new THREE.MeshBasicMaterial({map:bedTexture,color:0xbec6c0}));
+  bed.position.z=-2.3;scene.add(bed);
+  // Soft contact shadow between the plate's backing and the work surface.
+  const shadowCanvas=document.createElement('canvas');shadowCanvas.width=512;shadowCanvas.height=256;
+  const shadowContext=shadowCanvas.getContext('2d')!;
+  shadowContext.filter='blur(14px)';shadowContext.fillStyle='#000';
+  shadowContext.fillRect(40,30,432,196);
+  const shadowTexture=new THREE.CanvasTexture(shadowCanvas);textures.push(shadowTexture);
+  const shadow=new THREE.Mesh(new THREE.PlaneGeometry(9.5,4.6),
+    new THREE.MeshBasicMaterial({map:shadowTexture,transparent:true,opacity:.83,depthWrite:false}));
+  assembly.add(shadow);shadow.position.set(.12,-.13,-.42);
   let aspect=1;
   return {
     seek(seconds:number){
       const beat=moment(seconds);
       assembly.rotation.set(.15*(1-beat.camera)-.045,-.23*(1-beat.camera),-.068*(1-beat.camera));
-      assembly.position.y=-beat.camera*.44;
-      camera.position.set(0,0,Math.max(8.5,15.8/aspect)*(1+beat.camera*.035));
+      const standalone=canvas.parentElement?.dataset.standalone==='true';
+      const distance=Math.max(standalone?9.5:13.9,(standalone?18.6:16.6)/aspect)*(1+beat.camera*.035);
+      camera.position.set(0,0,distance);
+      assembly.position.y=(aspect<.9 && !standalone ? .10*distance*Math.tan(16*Math.PI/180) : 0)-beat.camera*.28;
       lamp.position.set(-6+10*beat.sweep,4,1+3*beat.light);
       lamp.intensity=.18+2.65*beat.light;rim.intensity=.32+.88*beat.light;
       scene.environmentIntensity=.16+.58*beat.light;
