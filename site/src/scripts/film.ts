@@ -37,7 +37,7 @@ function updateCopy(){
   }
   // The HTML poster already shows the first chapter when its capture times match.
   const posterTime=matchMedia('(max-width: 650px)').matches?config.film.poster.tall:config.film.poster.wide;
-  const usePoster=i===0 && posterTime===chapters[0].start;
+  const usePoster=i===0 && posterTime===config.film.stills.plate;
   for(const [j,img] of [...stills.children].entries()) img.classList.toggle('current',!usePoster && j===i);
   range.value=String(time);
   range.setAttribute('aria-valuetext',time.toFixed(1)+' seconds, '+chapters[i].label);

@@ -1,6 +1,6 @@
 """AWS Lambda entry point for the OCR pipeline. The response includes diagnostic fields for the
 CSV report and scoreboard (see docs/BENCHMARK.md), plus the identifier fields
-fields (text, vin, kind, confidence, candidates, checksum_ok, orientation, status, reason).
+ (text, vin, kind, confidence, candidates, checksum_ok, orientation, status, reason).
 
 Events it understands:
   * API Gateway REST (v1) or HTTP API (v2) proxy events: the photo is the body (base64 when

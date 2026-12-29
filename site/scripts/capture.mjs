@@ -32,7 +32,7 @@ await withBrowser(async(origin,browser)=>{
       const dest=join(dir,path);await sharp(await frame(t)).toFile(dest);
       if(dir===resolve('public')){await mkdir('dist/film',{recursive:true});await copyFile(dest,join('dist',path))}
     }
-    for(const c of film.chapters)await save(c.start,1200,750,'film/'+c.id+'.webp');
+    for(const c of film.chapters)await save(config.film.stills[c.id] ?? c.start,1200,750,'film/'+c.id+'.webp');
     await save(film.poster.wide,1440,900,'film/wide.webp');await save(film.poster.tall,640,720,'film/tall.webp');
     await save(film.poster.og,1200,630,'og.png');
   }else if(mode==='sheet'){

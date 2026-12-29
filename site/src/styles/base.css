@@ -12,3 +12,5 @@
 @media(max-width:650px){.workshop section{grid-template-columns:1fr;gap:16px}.reader h2{font-size:2.1rem}}
 @media print{.reader{max-width:none}.reader h1{font-size:30pt}.reader h2{font-size:20pt}.reader header{margin-top:1.1rem}.reader{font-size:10pt}.reader .ledger strong{font-size:23pt}.print-part{padding-top:0}.reader .table-wrap{overflow:visible}.wide-table table{font-size:9pt}.ledger{break-inside:avoid}}
 .cells[hidden]{display:none}
+.plate-photo{position:relative}.plate-photo img{display:block;width:100%;height:auto}.plate-photo svg{position:absolute;inset:0}.film-copy .film-cue p.proof-result{color:#bce7bc;font-size:.85rem;margin-top:.45rem}
+.reader pre{white-space:pre-wrap;overflow-wrap:anywhere}.table-wrap:focus-visible{outline:3px solid var(--accent);outline-offset:3px}

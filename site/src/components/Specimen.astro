@@ -3,7 +3,7 @@ import answer from '../data/answer.json';
 import photo from '../data/plate.jpg?url';
 const {boxes=false}=Astro.props;
 ---
-<figure class="specimen"><svg viewBox="0 0 1600 660" role="img" aria-label={boxes?'Invented plate with the three saved detection outlines':'Brushed and riveted steel specimen carrying an invented VIN'}>
-<image href={photo} width="1600" height="660"/>
-{boxes && answer.items.map(item=><polygon points={item.box.map(p=>p.join(',')).join(' ')} fill="none" stroke="#164f61" stroke-width="5"/>)}
-</svg><figcaption>{boxes?'Detected lines on the engine input':'The engine input'} · Invented VIN <code>{answer.text}</code></figcaption></figure>
+<figure class="specimen"><div class="plate-photo"><img src={photo} width="1600" height="660" loading="lazy" decoding="async" alt="Brushed steel plate stamped with an invented VIN."/>
+{boxes && <svg viewBox="0 0 1600 660" role="img" aria-label="Three saved detection outlines around the label, identifier and specimen note">
+{answer.items.map(item=><polygon points={item.box.map(p=>p.join(',')).join(' ')} fill="none" stroke="#164f61" stroke-width="5"/>)}
+</svg>}</div><figcaption>{boxes?'Detected lines on the engine input':'The engine input'} · Invented VIN <code>{answer.text}</code></figcaption></figure>
