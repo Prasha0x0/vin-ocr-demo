@@ -157,7 +157,7 @@ export function createScene(canvas:HTMLCanvasElement,{face,normal}:Awaited<Retur
         tile.rotation.x=-.42*Math.sin(Math.PI*lift);
       });
       for(const tag of tags){tag.visible=beat.groups>.02;tag.material.opacity=beat.groups}
-      
+
       checkLamp.visible=beat.proof>.95 && beat.lock>.99;checkLamp.position.copy(glyphs[8].position);checkLamp.position.y-=.34;
       renderer.render(scene,camera);
     },
