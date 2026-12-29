@@ -15,6 +15,26 @@ await withBrowser(async(origin,browser)=>{
   const page=await browser.newPage({viewport:{width:1200,height:750},deviceScaleFactor:1});
   await page.goto(origin+'/?film=0');
   await page.waitForFunction(()=>window.__film);
+  if(mode==='sheet'){
+    // Capture the live composition before applying the isolated-art rules below.
+    const moments=[0,2.4,4.8,6.3,9.5,11.8,14.5,16.8,18.1,20.5,23.2,27.7];
+    for(const [name,width,height,thumbWidth] of [['desktop',1440,900,360],['phone',390,844,195]]){
+      await page.setViewportSize({width,height});
+      await page.evaluate(()=>document.fonts.ready);
+      const thumbHeight=Math.round(height*thumbWidth/width);
+      const tiles=[];
+      for(const [index,t] of moments.entries()){
+        await page.evaluate(async time=>{
+          await window.__film.seek(time);
+          if(document.querySelector('#film').dataset.tier!=='scene') throw Error('Expected software WebGL scene');
+        },t);
+        tiles.push({input:await sharp(await page.screenshot()).resize(thumbWidth,thumbHeight).png().toBuffer(),
+          left:index%4*thumbWidth,top:Math.floor(index/4)*thumbHeight});
+      }
+      await sharp({create:{width:4*thumbWidth,height:3*thumbHeight,channels:3,background:'#172023'}})
+        .composite(tiles).png().toFile(join(dir,'film-'+name+'-12.png'));
+    }
+  }
   await page.locator('.film-art').evaluate((el, standalone) => {
     el.dataset.standalone = String(standalone);
   }, mode !== 'stills');
@@ -66,7 +86,7 @@ await withBrowser(async(origin,browser)=>{
     await sharp(await frame(3.8)).jpeg({quality:90}).toFile(join(dir,'style-2.jpg'));
     await size(480,300);
     const tiles=[];
-    const moments=[0,1.25,2.45,4.4,6,9.5,11.5,14,17.5,20,23,25.7];
+    const moments=[0,1.25,2.45,4.4,6,9.5,11.5,14,18.1,20,23,27.7];
     for(const [i,t] of moments.entries())tiles.push({input:await sharp(await frame(t)).resize(240,150).png().toBuffer(),left:i%4*240,top:Math.floor(i/4)*150});
     await sharp({create:{width:960,height:450,channels:3,background:'#172420'}}).composite(tiles).png().toFile(join(dir,'film-sheet.png'));
   }else{

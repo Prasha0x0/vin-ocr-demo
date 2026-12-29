@@ -1,7 +1,7 @@
 <h1 align="center">VIN / HIN / Serial Plate Reader</h1>
 
 <p align="center">
-  Vehicle, boat and equipment plate OCR. At the same 3,008 MB setting, the Rust reader used 165 MB peak memory against 1,239 MB for the earlier reader in a local Lambda stand-in. <a href="docs/SCORES.md">Measurements and limits</a>.<br>
+  Vehicle, boat and equipment plate OCR. At the same 3,008 MB setting in a local Lambda stand-in, peak memory was 165 MB for Rust and 1,239 MB for the earlier reader. This image has never run on real AWS. <a href="docs/SCORES.md">Measurements and limits</a>.<br>
   One Rust engine runs as an AWS Lambda container from 128 MB up, and in the browser as WebAssembly.
 </p>
 
@@ -201,9 +201,7 @@ aws iam delete-role --role-name vin-ocr-lambda
 
 ## Results
 
-The reader against the strongest baselines, all in the same local Lambda stand-in (not real AWS).
-Accuracy is on a frozen test split of 156 photos (54 customer inspection photos, 102 openly
-licensed web photos). Times are over all 516 photos. Models drafted the labels and people have yet to verify them. This image has never run on real AWS.
+The container readers below ran in the same local Lambda stand-in. This image has never run on real AWS. Models drafted the labels and people have yet to verify them. Accuracy is on the frozen test split of 156 photos. Warm timing covers all 516 photos. p50 is the median. p95 is the time by which 95% of warm calls finished. Peak memory is the largest measured resident memory of the process.
 
 | System | MemorySize | Exact | Confidently wrong | Needs a person | p50 | p95 | Peak memory | Cost per 1,000 |
 | ------ | ---------- | ----- | ----------------- | -------------- | --- | --- | ----------- | -------------- |
@@ -236,7 +234,7 @@ All baselines, all sizes and the method: [docs/SCORES.md](docs/SCORES.md). The s
 3. **Read** each line with PP-OCRv6 tiny, and the identifier-like lines again with PP-OCRv6 small.
    The recognisers are cut to the 70 characters that a plate can show.
 4. **Choose** the identifier with the rules: label words, the VIN check digit (49 CFR 565.15), the
-   HIN format (33 CFR 181.25) and serial shapes. `ok` needs proof; a serial or HIN is `review`.
+   HIN format (33 CFR 181.25) and serial shapes. `ok` needs supporting format evidence; a serial or HIN is `review`.
 5. **Extra passes** for weak answers (a second detector, a retry at 1,280 px, a zoom), only when
    the MemorySize gives enough CPU. A work guard keeps each photo within a time limit.
 

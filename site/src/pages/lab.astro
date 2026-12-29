@@ -42,7 +42,7 @@ function update(){
   cells.hidden=!result;
   output.className=result?.matches?'match':'mismatch';
   if(!result){
-    output.value=/[ioq]/i.test(input.value)?'△ I, O and Q are excluded. Replace the excluded letter.':'△ Enter exactly 17 permitted letters and digits.';
+    output.value=/\s/.test(input.value.trim())?'△ Remove spaces between characters.':/[ioq]/i.test(input.value)?'△ I, O and Q are excluded. Replace the excluded letter.':'△ Enter exactly 17 permitted letters and digits.';
     return;
   }
   output.value=(result.matches?'✓ Match':'△ Mismatch')+' · '+result.sum+' = '+Math.floor(result.sum/11)+' × 11 + '+result.remainder+'. Expected '+result.digit+' at position nine, found '+result.cells[8].letter+'.';
