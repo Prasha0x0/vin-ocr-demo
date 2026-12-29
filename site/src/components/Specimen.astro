@@ -3,7 +3,7 @@ import answer from '../data/answer.json';
 import {getImage} from 'astro:assets';
 import original from '../data/plate.jpg';
 const sizes = [480,960,1600];
-const images = await Promise.all(sizes.map(width=>getImage({src:original,width,format:'webp',quality:76})));
+const images = await Promise.all(sizes.map(width=>getImage({src:original,width,format:'webp',quality:75})));
 const srcset = images.map((image,i)=>image.src+' '+sizes[i]+'w').join(', ');
 const {boxes=false}=Astro.props;
 ---
