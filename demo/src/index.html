@@ -9,7 +9,7 @@
   <code>POST /ocr</code> as it would to the real API, and the OCR (PP-OCR ONNX models in onnxruntime-web) runs on
   this device. Photos never leave it. <a href="#" id="more">More</a></div>
  <div class="note" id="aboutMore" hidden>The answer has the same JSON as the Lambda handler (<code>lambda/handler.py</code>):
-  the fields of an existing HTTP OCR service's test bench (quality, items with boxes, VIN candidates, timing, <code>lambda</code>) plus the output contract
+  the diagnostic fields (quality, items with boxes, VIN candidates, timing, <code>lambda</code>) plus the output contract
   (<code>text</code>, <code>kind</code>, <code>confidence</code>, <code>candidates</code>, <code>checksum_ok</code>,
   <code>orientation</code>, <code>status</code>, <code>reason</code>). The first photo of a function is a cold start: the
   models download (about 30 MB, cached afterwards) and load. Timings are this device's, not a Lambda's.</div>

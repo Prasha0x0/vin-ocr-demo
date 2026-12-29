@@ -30,7 +30,7 @@ What is copied from the bench page and what is not:
     JSON file and pass --thresholds to use the same numbers.
 
 Install: one environment for all five engines, with versions tested together: run
-scripts/setup.sh (Linux/macOS) or scripts/setup.ps1 (Windows) from the repo root, or see the
+scripts/setup.sh (Linux/macOS) from the repo root, or see the
 top of requirements.txt. Tesseract itself is a separate program (apt install tesseract-ocr;
 on Windows the UB Mannheim installer).
 

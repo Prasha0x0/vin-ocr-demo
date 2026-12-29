@@ -2,7 +2,7 @@
 # These versions were installed and run together with Python 3.12.
 # Windows wheels exist for all of them on Python 3.11, 3.12 and 3.13.
 #
-# Setup: run scripts/setup.sh (Linux/macOS) or scripts/setup.ps1 (Windows) from the repo root.
+# Setup: run scripts/setup.sh (Linux/macOS) from the repo root.
 # By hand, inside a fresh virtual environment:
 #   python -m pip install --upgrade pip
 #   python -m pip install -r requirements.txt

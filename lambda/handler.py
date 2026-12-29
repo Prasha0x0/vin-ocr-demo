@@ -1,5 +1,5 @@
-"""AWS Lambda entry point for the OCR pipeline. It answers in the reference OCR service API's format (see
-docs/BENCHMARK.md), so the same client, CSV and scoreboard work against it, plus the specification's output
+"""AWS Lambda entry point for the OCR pipeline. The response includes diagnostic fields for the
+CSV report and scoreboard (see docs/BENCHMARK.md), plus the identifier fields
 fields (text, vin, kind, confidence, candidates, checksum_ok, orientation, status, reason).
 
 Events it understands:

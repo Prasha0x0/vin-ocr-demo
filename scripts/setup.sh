@@ -39,5 +39,4 @@ echo "== smoke test"
 "$PY" tools/make_test_photos.py data/synthetic
 "$PY" tools/ocr_bench_csv.py data/synthetic --engine rapid --truth data/synthetic/labels.csv --out data/synthetic/out
 "$PY" lambda/test_handler.py
-"$PY" tools/config.py
 echo "Setup done. Use $PY for every tool."
