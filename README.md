@@ -1,7 +1,11 @@
 <h1 align="center">VIN / HIN / Serial Plate Reader</h1>
 
 <p align="center">
-  Vehicle, boat and equipment plate OCR. At the same 3,008 MB setting in a local Lambda stand-in, peak memory was 165 MB for Rust and 1,239 MB for the earlier reader. This image has never run on real AWS. <a href="docs/SCORES.md">Measurements and limits</a>.<br>
+  <a href="https://vin-ocr-demo.pages.dev/"><img src="assets/readme/hero.png" width="960" alt="Plate reader: 6 times faster, 18 times less memory, 4 times cheaper, 53% to 70% read exactly right and 5 times fewer confident mistakes than the RapidOCR baseline"></a>
+</p>
+
+<p align="center">
+  One photo of a vehicle, boat or equipment plate in. The identifier out.<br>
   One Rust engine runs as an AWS Lambda container from 128 MB up, and in the browser as WebAssembly.
 </p>
 
@@ -13,9 +17,27 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-lightgrey" alt="MIT License"></a>
 </p>
 
+## Highlights
+
+- **Better than the RapidOCR baseline on every measure:** accuracy, confident mistakes, speed, memory, cost and
+  cold start.
+- **Every hard limit of the task is met:** 427 MB image (limit 10 GB), 165 MB memory (limit 3 GB), slowest of
+  516 photos 3.5 s (limit 5 s).
+- **It knows when it does not know:** 55 of its 56 `ok` answers on the test photos are right.
+- **Small and quick to start:** no Python at run time, ready in half a second, runs from 128 MB.
+- **The same engine runs in your browser.** [Try it](https://vin-ocr-demo.pages.dev/): your photo does not leave
+  your computer.
+
 <p align="center">
-  <a href="https://vin-ocr.prashansa.com.np/"><img src="assets/site.webp" width="960" alt="Reading steel, the Plate Reader workshop site, with its invented stamped metal plate and film controls."></a>
+  <a href="https://vin-ocr-demo.pages.dev/"><img src="assets/readme/demo.png" width="860" alt="The browser demo reads the stamped VIN MH1JF5121BK495620 on a dirty metal frame, status ok, check digit valid"></a><br>
+  <sub>The live demo reads a VIN stamped in a frame. Sample photo by Tugas Akhir (Roboflow), CC BY 4.0.</sub>
 </p>
+
+![Image size, peak memory, slowest photo and median photo are all below the limits of the task](assets/readme/limits.png)
+
+![516 photos labelled, 339 openly licensed photos, 9 readers compared, 14 memory sizes, 12,214 altered copies, 342 automatic checks](assets/readme/work.png)
+
+Times and costs come from a local copy of Lambda, not from real AWS. See [Results](#results) and [Limits](#limits).
 
 ## What it is
 
@@ -29,6 +51,10 @@ identifier, its kind and a status:
 | `ok` | Format checks support the reading, for example a matching VIN check digit. Compare it with the plate before relying on it. |
 | `review` | The reader found a likely identifier, but it has no proof. A person must look. |
 | `retake` | The reader found no identifier. Take the photo again. |
+
+<p align="center">
+  <a href="https://vin-ocr.prashansa.com.np/"><img src="assets/site.webp" width="960" alt="Reading steel, the Plate Reader workshop site, with its invented stamped metal plate and film controls."></a>
+</p>
 
 ## Try it in your browser
 
@@ -201,23 +227,46 @@ aws iam delete-role --role-name vin-ocr-lambda
 
 ## Results
 
+### It reads far more plates
+
+![Exact reads at 3,008 MB: my first reader 70.5%, final reader 69.9%, PaddleOCR 57.7%, RapidOCR 53.2% and 51.9%, an HTTP OCR service 35.9%, docTR 23.1%, EasyOCR 20.5%, Tesseract 14.1%](assets/readme/accuracy.png)
+
+### It got faster, lighter and cheaper at the same time
+
+![Six measures for the first baseline, my first reader and the final reader](assets/readme/progress.png)
+
+Both readers are steps of this project. The first one, in Python, brought the accuracy from 53% to 70%. The final
+one, in Rust, keeps that accuracy (one photo apart), halves the confident mistakes, and at 3,008 MB is 9 times
+faster with 7 times less memory and a fifth of the cost.
+
+### It runs on every Lambda size
+
+![Median time for a photo at 14 memory sizes, from 6.06 s at 128 MB to 0.34 s at 3,008 MB. Recommended: 1,769 MB with 0.40 s](assets/readme/memory.png)
+
+### It holds up on bad photos, and the limits are known
+
+![Exact reads after each change of the photo: it holds for shadow, tilt, low contrast and JPEG, and falls for motion blur, covered text and upside-down photos](assets/readme/robustness.png)
+
+### The numbers
+
 The container readers below ran in the same local Lambda stand-in. This image has never run on real AWS. Models drafted the labels and people have yet to verify them. Accuracy is on the frozen test split of 156 photos. Warm timing covers all 516 photos. p50 is the median. p95 is the time by which 95% of warm calls finished. Peak memory is the largest measured resident memory of the process.
 
 | System | MemorySize | Exact | Confidently wrong | Needs a person | p50 | p95 | Peak memory | Cost per 1,000 |
 | ------ | ---------- | ----- | ----------------- | -------------- | --- | --- | ----------- | -------------- |
 | **This reader** | **1,769 MB** | **69.9%** | **0.6%** | **64.1%** | **0.40 s** | **2.38 s** | **133 MB** | **$0.025** |
 | **This reader** | **768 MB** | **71.2%** | **0.6%** | **65.4%** | **0.78 s** | **3.78 s** | **132 MB** | **$0.020** |
-| Earlier reader (Python, RapidOCR, rules) | 3,008 MB | 70.5% | 1.3% | 51.9% | 3.15 s | 7.28 s | 1,239 MB | $0.176 |
+| My first reader (Python, RapidOCR, rules) | 3,008 MB | 70.5% | 1.3% | 51.9% | 3.15 s | 7.28 s | 1,239 MB | $0.176 |
 | RapidOCR 3.10, PP-OCRv4 models | 3,008 MB | 53.2% | 3.2% | 84.0% | 2.18 s | 7.55 s | 3,050 MB | $0.142 |
 | PaddleOCR 3.8 | 3,008 MB | 57.7% | 2.6% | 82.7% | 1.69 s | 8.34 s | 2,799 MB | $0.153 |
 | Tesseract 5.5 | 3,008 MB | 14.1% | 0.0% | 98.7% | 0.36 s | 1.39 s | 160 MB | $0.029 |
 
 - **Exact:** at 1,769 MB, 92 matching transcriptions plus 17 correct abstentions give 109/156 (69.9%). An unreadable or identifier-free photo earns credit when the reader withholds a confident answer. The one-edit score is 110 transcriptions within one edit plus the same 17 abstentions, or 127/156 (81.4%). In total 100/156 (64.1%) needed a person. **Confidently wrong:** the
   status is `ok`, but the answer is wrong. **Needs a person:** `review`, `retake` or no answer.
-- **Accuracy is about equal to the earlier reader** (one photo apart at 1,769 MB against the earlier reader at 3,008 MB. The one-sided paired McNemar test gives p = 0.676, with 9 wins and 10 losses), with fewer
+- **Accuracy is about equal to my first reader's** ("the earlier reader" in the documents; one photo apart at 1,769 MB against the earlier reader at 3,008 MB. The one-sided paired McNemar test gives p = 0.676, with 9 wins and 10 losses), with fewer
   confident errors, an 8 times shorter median time at 1,769 MB, about 1/9 of the memory and 1/7 of
   the cost. On inspection photos, the real use case, the reader gets 63.0% exact against 66.7%.
-- **Not every target is met.** The scoreboard runs 342 checks: 316 pass, 25 fail and 1 is deferred
+- **The project's own goals are stricter than the task:** beat every reader on every measure, my first one
+  included. The scoreboard runs 342 checks: 316 pass, 25 fail and 1 is deferred
   (the labels are not checked by people yet). For example, Tesseract is faster and has no confident
   errors, but reads only 14.1% exactly. In this public copy 4 more checks fail, because the photos
   are not in the repository. Each failure is in
@@ -227,6 +276,8 @@ All baselines, all sizes and the method: [docs/SCORES.md](docs/SCORES.md). The s
 [SCOREBOARD.md](SCOREBOARD.md).
 
 ## How it works
+
+![Find the text lines, read the characters, check them against the plate rules, look again when the answer is weak. The status is ok, review or retake.](assets/readme/pipeline.png)
 
 1. **Decode** the photo (JPEG, PNG or BMP), apply the EXIF turn, shrink it to 2,000 px.
 2. **Detect** the text lines with PP-OCRv6 tiny. A probe turns the photo when the text runs up or
@@ -280,5 +331,7 @@ and their sources: [extract/vin/REQUIREMENTS.md](extract/vin/REQUIREMENTS.md).
   [OnnxTR](https://github.com/felixdittrich92/OnnxTR), [EasyOCR](https://github.com/JaidedAI/EasyOCR)
   and [Tesseract](https://github.com/tesseract-ocr/tesseract) (all Apache-2.0). Stand-in:
   [fakecloud](https://github.com/faiscadev/fakecloud).
+- **Pictures of this page:** made from the published measurements with
+  `uv run --no-project --with resvg-py python tools/readme_charts.py`.
 - **Photos:** Wikimedia Commons and two Roboflow Universe datasets, one licence for each photo in
   [data/web_photo_credits.csv](data/web_photo_credits.csv). The older demo image in `assets/demo.jpg` uses [Hullian111’s chassis plate photograph](https://commons.wikimedia.org/wiki/File:Volvo_BZL_Demonstrator_BV72_KPF_Body_and_Chassis_VIN.jpg) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
