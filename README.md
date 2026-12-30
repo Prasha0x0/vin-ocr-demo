@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://vin-ocr.prashansa.com.np/">vin-ocr.prashansa.com.np</a> · <a href="https://vin-ocr-demo.pages.dev/">Open the live reader</a><br>
+  <a href="https://vin-ocr.prashansa.com.np/">vin-ocr.prashansa.com.np</a> · <a href="https://vin-ocr-demo.pages.dev/">Open the live reader</a> · <a href="https://wia.prashansa.com.np/">Project hub</a> · <a href="https://prashansa.com.np/">Portfolio</a><br>
   <img src="https://img.shields.io/badge/engine-Rust-b7410e" alt="Rust">
   <img src="https://img.shields.io/badge/AWS%20Lambda-from%20128%20MB-ff9900" alt="AWS Lambda from 128 MB">
   <img src="https://img.shields.io/badge/models-PP--OCRv6-blue" alt="PP-OCRv6">
